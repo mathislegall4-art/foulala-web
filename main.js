@@ -1,0 +1,41 @@
+/* Navigation, événements, boucle d'affichage */
+const ROOT=['accueil','objectifs','train','profil'],NAV=[['accueil','home','Accueil'],['objectifs','target','Objectifs'],['demarrer','play','Démarrer'],['train','gym','S\'entraîner'],['profil','user','Profil']],FULL=['bienvenue','bilan','live','demarrer','carte','direct','annee','coachq'];
+let lastV='';
+function draw(top){
+  const sc={};document.querySelectorAll('#app [id^=ch-]').forEach(e=>sc[e.id]=e.scrollLeft);
+  const ae=document.activeElement,id=ae?.id,sel=id&&ae.type!=='number'&&'selectionStart'in ae?ae.selectionStart:null,y=scrollY,same=lastV===U.v+U.a;
+  $('app').innerHTML=(V[U.v]||V.accueil)();
+  document.querySelectorAll('#app [id^=ch-]').forEach(e=>e.scrollLeft=sc[e.id]||0);
+  const full=FULL.includes(U.v)||!S.on,r=ROOT.includes(U.v)?U.v:U.bk.map(b=>b.v).filter(v=>ROOT.includes(v)).at(-1);$('nav').hidden=full;$('app').className=full?'nonav':'';
+  $('nav').innerHTML=`<div>${NAV.map(([v,i,n])=>`<button type="button" class="${v==='demarrer'?'mid':''}" data-a="go:${v}" ${r===v?'aria-current="page"':''}>${v==='demarrer'?`<span>${I(i,26)}</span>`:I(i,25)}${n}</button>`).join('')}</div>`;
+  scrollTo(0,top||!same?0:y);
+  if(id&&same&&$(id)&&$(id)!==document.activeElement&&/INPUT|TEXTAREA|SELECT/.test($(id).tagName)){$(id).focus({preventScroll:true});if(sel!==null)try{$(id).setSelectionRange(sel,sel)}catch{}}
+  lastV=U.v+U.a;P[U.v]?.();paint();
+}
+A.go=(v,a=null)=>{closeSheet();if(v==='progs'&&a){U.ps=a==='run'&&U.psv?U.ps:a;U.psv=1;a=null}if(v==='demarrer'&&U.g)v='live';if(U.v===v&&U.a===a&&!ROOT.includes(v))return;if(ROOT.includes(v)){U.bk=[];U.pick=0;U.more=0}else if((!['live','bienvenue'].includes(U.v)||v==='legal')&&!(U.v==='demarrer'&&v==='live'))U.bk.push({v:U.v,a:U.a});U.q='';U.v=v;U.a=a;if(ROOT.includes(v)&&location.hash!=='#'+v)try{history.replaceState(null,'','#'+v)}catch{}draw(1)};
+A.back=()=>{const b=U.bk.pop();U.q='';U.pick=0;U.v=b?.v||(S.on?'accueil':'bienvenue');U.a=b?.a??null;if(U.v==='live'&&!U.g||U.v==='seance'&&!S.ss)U.v='accueil';if(U.v==='bilan'&&!U.bl)U.v='accueil';snd('tick');draw(1)};
+A.close=()=>{closeSheet()};
+document.addEventListener('click',e=>{if(e.target===$('sheet'))return A.close();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[n,...a]=b.dataset.a.split(':');A[n]?.(...a)});
+document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.dataset.f;if(!id)return;const i=e.target.querySelector('input'),t=i.value.trim();if(!t)return i.focus();(S.cm[id]=S.cm[id]||[]).push(t);i.value='';save();snd('ok');draw()});
+document.addEventListener('input',e=>{const t=e.target,v=t.value,L=()=>U.v==='bilan'?U.bl?.l:mine(U.ed);
+  if(t.id==='q'){U.q=v;return draw()}if(t.id==='b-nm'){const l=L();if(l){l.nm=v.trim()||undefined;save()}return}if(t.id==='b-x'){const l=L();if(l){l.x=v;save()}return}
+  if(t.dataset.s){const[i,j,k]=t.dataset.s.split(':');S.ss.ex[i].sets[j][k]=v===''?null:+v;return save()}
+  if(t.id==='g-g')return void(U.oe.o.g=+v);if(t.id==='g-t')return void(U.oe.o.t=pT(tF(t)));if(t.id==='g-id'){U.oe.o.id=v;return obS()}
+  if(t.id==='o-d'){const d=Date.parse(v+'T12:00');U.ob.d=v;if(d>Date.now()){U.ob.w=Math.max(1,Math.floor((d-Date.now())/6048e5));$('o-w').value=U.ob.w;$('obo').innerHTML=obo()}return}
+  if(t.id.startsWith('o-')&&$('obo')){U.ob[t.id.slice(2)]=v;return void($('obo').innerHTML=obo())}
+  if(t.id.startsWith('n-')){U.ma[t.id.slice(2)]=v;return void($('mao').innerHTML=mao())}
+  if(t.id==='r-t'){const k=pT(tF(t)),p=k/ref().d;if(p>=150&&p<=900){S.rf.t=k;save();$('rfo').innerHTML=rfo()}return}
+  if(t.id==='m-km'||t.id==='m-t'){if(t.id==='m-t')U.mn.t=tF(t);else U.mn.km=v;return}
+  if(t.id==='p-nm'){S.name=v.trim()||'Moi';return save()}});
+document.addEventListener('change',e=>{if(e.target.id==='r-d'){const t=pred(+e.target.value);S.rf={d:+e.target.value,t:Math.round(t)};save();return draw()}if(e.target.id==='gpx')return loadGpx(e.target.files[0]);if(e.target.dataset.pho)loadPic(e.target.files[0],e.target.dataset.pho)});
+document.addEventListener('keydown',e=>{if($('sheet').hidden)return;if(e.key==='Escape')return A.close();if(e.key==='Tab'){const f=[...$('sheet').querySelectorAll('button:not([disabled]),input,select,textarea')];if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(S.on&&ROOT.includes(v)&&v!==U.v)A.go(v)});
+addEventListener('resize',()=>{LM&&(LM.dirty=1);paint()});
+/* la sortie avance même quand l'écran n'est pas affiché */
+setInterval(()=>{if(document.hidden||U.v!=='live')gtick();if(U.v==='seance'&&S.ss&&$('sst')){$('sst').textContent=clock((Date.now()-S.ss.t0)/1e3);const r=S.ss.lt?(Date.now()-S.ss.lt)/1e3:0;if($('rst'))$('rst').textContent=r&&r<900?'Repos '+clock(r):''}},500);
+let fT=0;(function loop(t){requestAnimationFrame(loop);if(U.v==='live'){gtick();if(U.v==='live'&&U.g?.st==='run'){lmv();if(t-fT>120){fT=t;gdraw()}}}else if(U.v==='direct'&&t-fT>60){fT=t;dmv()}if(LM&&LM.el.isConnected)LM.tick()})(0);
+const boot=d=>{if(d?.S){S=d.S;U=d.U}else{const v=location.hash.slice(1);if(S.on&&ROOT.includes(v))U.v=v}if(U.v==='bilan'&&!U.bl)U.v='accueil';if(U.v==='live'&&!U.g)U.v='accueil';if(U.v==='prog'&&!getP(U.a))U.v='train';if(U.v==='coachq'&&!U.cq)U.v='train';if(U.g)U.g.last=Date.now();U.cd=0;theme();
+  /* la carte arrive d'abord ; si elle tarde, l'appli s'ouvre quand même et se complète après */
+  let ok=0;const go=()=>{if(!ok){ok=1;draw(1);if(S.on)found()}else if(U.v!=='seance'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))draw()};loadMap().then(go,()=>{go();toast('La carte ne se charge pas. Vérifie ta connexion.')});setTimeout(()=>{if(!ok)go()},2500)};
+window.claude?.hot?.snapshot?.(()=>({S,U}));
+(document.fonts?.load?document.fonts.load('600 16px Archivo').catch(()=>{}):Promise.resolve()).finally(()=>window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data));

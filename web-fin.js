@@ -1,0 +1,3 @@
+/* Chargé en dernier. Si une page plante, l'appli ne reste jamais blanche. */
+const draw0=draw;draw=t=>{try{draw0(t)}catch(e){console.error(e);U.err=String(e?.stack||e).slice(0,600);$('nav').hidden=true;$('app').innerHTML=`<section class="sec fin" style="padding-top:18vh"><h2>Cette page a planté</h2><p>Tes sorties sont intactes, elles sont dans ton téléphone.</p><button type="button" class="b w" data-a="go:train">Ouvrir S'entraîner</button><button type="button" class="b w wh" data-a="bak">Faire une sauvegarde</button><button type="button" class="b w wh" data-a="nerr">Envoyer l'erreur</button></section>`}};
+A.nerr=()=>navigator.share?.({text:`Foulala (${VER}, internet), page ${U.v}\n${U.err}`}).catch(()=>{});
