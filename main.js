@@ -10,7 +10,7 @@ function draw(top){
   $('nav').innerHTML=`<div>${NAV.map(([v,i,n])=>`<button type="button" class="${v==='demarrer'?'mid':''}" data-a="go:${v}" ${r===v?'aria-current="page"':''}>${v==='demarrer'?`<span>${I(i,26)}</span>`:I(i,25)}${n}</button>`).join('')}</div>`;
   scrollTo(0,top||!same?0:y);
   if(id&&same&&$(id)&&$(id)!==document.activeElement&&/INPUT|TEXTAREA|SELECT/.test($(id).tagName)){$(id).focus({preventScroll:true});if(sel!==null)try{$(id).setSelectionRange(sel,sel)}catch{}}
-  lastV=U.v+U.a;P[U.v]?.();paint();
+  lastV=U.v+U.a;P[U.v]?.();paint();haut();
 }
 A.go=(v,a=null)=>{closeSheet();if(v==='progs'&&a){U.ps=a==='run'&&U.psv?U.ps:a;U.psv=1;a=null}if(v==='demarrer'&&U.g)v='live';if(U.v===v&&U.a===a&&!ROOT.includes(v))return;if(ROOT.includes(v)){U.bk=[];U.pick=0;U.more=0}else if((!['live','bienvenue'].includes(U.v)||v==='legal')&&!(U.v==='demarrer'&&v==='live'))U.bk.push({v:U.v,a:U.a});U.q='';U.v=v;U.a=a;if(ROOT.includes(v)&&location.hash!=='#'+v)try{history.replaceState(null,'','#'+v)}catch{}draw(1)};
 A.back=()=>{const b=U.bk.pop();U.q='';U.pick=0;U.v=b?.v||(S.on?'accueil':'bienvenue');U.a=b?.a??null;if(U.v==='live'&&!U.g||U.v==='seance'&&!S.ss)U.v='accueil';if(U.v==='bilan'&&!U.bl)U.v='accueil';snd('tick');draw(1)};
@@ -31,6 +31,9 @@ document.addEventListener('change',e=>{if(e.target.id==='r-d'){const t=pred(+e.t
 document.addEventListener('keydown',e=>{if($('sheet').hidden)return;if(e.key==='Escape')return A.close();if(e.key==='Tab'){const f=[...$('sheet').querySelectorAll('button:not([disabled]),input,select,textarea')];if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(S.on&&ROOT.includes(v)&&v!==U.v)A.go(v)});
 addEventListener('resize',()=>{LM&&(LM.dirty=1);paint()});
+/* bande sous l'heure : dès que la page défile, sauf tant que le paysage est derrière */
+const haut=()=>{const h=$('hero'),b=parseFloat(getComputedStyle(document.body,'::before').height)||0;document.body.classList.toggle('ht',b>0&&scrollY>2&&!(h&&h.getBoundingClientRect().bottom-26>b))};
+addEventListener('scroll',haut,{passive:true});
 /* la sortie avance même quand l'écran n'est pas affiché */
 setInterval(()=>{if(document.hidden||U.v!=='live')gtick();if(U.v==='seance'&&S.ss&&$('sst')){$('sst').textContent=clock((Date.now()-S.ss.t0)/1e3);const r=S.ss.lt?(Date.now()-S.ss.lt)/1e3:0;if($('rst'))$('rst').textContent=r&&r<900?'Repos '+clock(r):''}},500);
 let fT=0;(function loop(t){requestAnimationFrame(loop);if(U.v==='live'){gtick();if(U.v==='live'&&U.g?.st==='run'){lmv();if(t-fT>120){fT=t;gdraw()}}}else if(U.v==='direct'&&t-fT>60){fT=t;dmv()}if(LM&&LM.el.isConnected)LM.tick()})(0);
