@@ -1,10 +1,12 @@
 /* Navigation, événements, boucle d'affichage */
 const ROOT=['accueil','objectifs','train','profil'],NAV=[['accueil','home','Accueil'],['objectifs','target','Objectifs'],['demarrer','play','Démarrer'],['train','gym','S\'entraîner'],['profil','user','Profil']],FULL=['bienvenue','bilan','live','demarrer','carte','direct','annee','coachq'];
 let lastV='';
+/* un exercice que l'appli ne connaît plus (ancienne sauvegarde, exercice retiré) garde ses chiffres au lieu de faire planter la page */
+function xiOk(){let n=0;const ids=[];for(const l of S.log)if(Array.isArray(l.sets))for(const e of l.sets)ids.push(e.id);if(S.ss?.ex)for(const e of S.ss.ex)ids.push(e.id);for(const id of ids)if(!XI[id]){XI[id]={id,n:'Exercice retiré',m:'pecs',e:'halt',s:[],k:'',z:[],r:'3 × 8 à 12',st:[],er:''};n++}return n}
 function draw(top){
   const sc={};document.querySelectorAll('#app [id^=ch-]').forEach(e=>sc[e.id]=e.scrollLeft);
   const ae=document.activeElement,id=ae?.id,sel=id&&ae.type!=='number'&&'selectionStart'in ae?ae.selectionStart:null,y=scrollY,same=lastV===U.v+U.a;
-  $('app').innerHTML=(V[U.v]||V.accueil)();
+  let hx;try{hx=(V[U.v]||V.accueil)()}catch(e){if(!xiOk())throw e;hx=(V[U.v]||V.accueil)()}$('app').innerHTML=hx;
   document.querySelectorAll('#app [id^=ch-]').forEach(e=>e.scrollLeft=sc[e.id]||0);
   const full=FULL.includes(U.v)||!S.on,r=ROOT.includes(U.v)?U.v:U.bk.map(b=>b.v).filter(v=>ROOT.includes(v)).at(-1);$('nav').hidden=full;$('app').className=full?'nonav':'';
   $('nav').innerHTML=`<div>${NAV.map(([v,i,n])=>`<button type="button" class="${v==='demarrer'?'mid':''}" data-a="go:${v}" ${r===v?'aria-current="page"':''}>${v==='demarrer'?`<span>${I(i,26)}</span>`:I(i,25)}${n}</button>`).join('')}</div>`;
