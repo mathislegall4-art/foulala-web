@@ -128,7 +128,7 @@ function glLive(now){const G=U.g,g=GM;if(!G||!g?.pret&&!now)return;const t=perfo
  const run=G.st==='run'&&!G.ap&&!U.cd,v=G.pv?1000/G.pv:2.5;if(run)g.ph=(g.ph||0)+dt*(G.sp==='bike'?1.3:G.sp==='walk'?.95:1.36)*cl(v/({run:2.9,bike:6,walk:1.4}[G.sp]),.7,1.35);else g.ph=Math.round((g.ph||0)*2)/2;
  const br=g.m.getBearing(),dir=h===null?1:Math.sin((h-br)*RAD)<-.25?-1:g.dir||1;g.dir=h===null?1:Math.sin((h-br)*RAD)>.25?1:dir;g.cour(ll,{sp:G.sp,ph:g.ph,run,dir:g.dir});
  if(g.follow&&!g.lib){const d3=S.m3!==0,z=G.gz||(G.sp==='bike'?15.6:16.6)+(d3?.35:0),B=d3&&h!==null?h:0,C=g.cam||(g.cam={b:B,z,p:d3?56:0}),e=1-Math.exp(-dt*1.6);let db=((B-C.b+540)%360)-180;C.b+=db*(now?1:e);C.z=z;C.p+=((d3?56:0)-C.p)*(now?1:e*1.6);g.m.jumpTo({center:ll,bearing:C.b,pitch:C.p,zoom:C.z})}}
-const lm0_=lmv;lmv=()=>{if(GM&&glOn()&&U.v==='live')return glLive();lm0_()};
+const lm0_=lmv;lmv=()=>{if(U.v==='live'&&U.g?.lk&&U.g.st==='run')return;/* écran noir : la carte se repose, la batterie aussi */if(GM&&glOn()&&U.v==='live')return glLive();lm0_()};
 
 /* une sortie en grand : l'allure en couleurs, un rond par kilomètre */
 const PK=P.carte;P.carte=()=>{if(!glOn())return PK();const g=mapIn();if(!g||g!==GM)return PK();const l=U.bl?.l.id===U.a?U.bl.l:actOf(U.a),t=MAP?.tr[l.r];g.vide();if(!t?.free?.o)return;g.relief(0);const[a,b]=span(l,t),k=kp(l),q=[],N=Math.min(1500,Math.ceil((b-a)/8)),st=[];for(let i=0;i<=N;i++){const p=ptAt(t,Math.min(t.l-.01,a+(b-a)*i/N));q.push(xyll(t.free.o,p.x,p.y))}for(let i=0;i<=80;i++)st.push(i/80,pcol(k(a+(b-a)*i/80)));g.data('trace',gj(q));g.grad(['interpolate',['linear'],['line-progress'],...st]);

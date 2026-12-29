@@ -36,7 +36,7 @@ const haut=()=>{const h=$('hero'),b=parseFloat(getComputedStyle(document.body,':
 addEventListener('scroll',haut,{passive:true});
 /* la sortie avance même quand l'écran n'est pas affiché */
 setInterval(()=>{if(document.hidden||U.v!=='live')gtick();if(U.v==='seance'&&S.ss&&$('sst')){$('sst').textContent=clock((Date.now()-S.ss.t0)/1e3);const r=S.ss.lt?(Date.now()-S.ss.lt)/1e3:0;if($('rst'))$('rst').textContent=r&&r<900?'Repos '+clock(r):''}},500);
-let fT=0;(function loop(t){requestAnimationFrame(loop);if(U.v==='live'){gtick();if(U.v==='live'&&U.g?.st==='run'){lmv();if(t-fT>120){fT=t;gdraw()}}}else if(U.v==='direct'&&t-fT>60){fT=t;dmv()}if(LM&&LM.el.isConnected)LM.tick()})(0);
+let fT=0;(function loop(t){requestAnimationFrame(loop);if(U.v==='live'){gtick();if(U.v==='live'&&U.g?.st==='run'){lmv();if(t-fT>(U.g.lk?900:120)){fT=t;gdraw()}}}else if(U.v==='direct'&&t-fT>60){fT=t;dmv()}if(LM&&LM.el.isConnected)LM.tick()})(0);
 const boot=d=>{if(d?.S){S=d.S;U=d.U}else{const v=location.hash.slice(1);if(S.on&&ROOT.includes(v))U.v=v}if(U.v==='bilan'&&!U.bl)U.v='accueil';if(U.v==='live'&&!U.g)U.v='accueil';if(U.v==='prog'&&!getP(U.a))U.v='train';if(U.v==='coachq'&&!U.cq)U.v='train';if(U.g)U.g.last=Date.now();U.cd=0;theme();
   /* la carte arrive d'abord ; si elle tarde, l'appli s'ouvre quand même et se complète après */
   let ok=0;const go=()=>{if(!ok){ok=1;draw(1);if(S.on)found()}else if(U.v!=='seance'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))draw()};loadMap().then(go,()=>{go();toast('La carte ne se charge pas. Vérifie ta connexion.')});setTimeout(()=>{if(!ok)go()},2500)};
