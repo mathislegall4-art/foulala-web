@@ -17,3 +17,4 @@ const invS=()=>{if(!INV||!S.on||U.g||!$('sheet').hidden)return;if(S.moi&&INV.c==
 {const j0=A.join;A.join=async()=>{await j0();if(S.moi&&INV)await invGo()}}
 A.invite=async()=>{const t=`Viens bouger avec moi sur Foulala, c'est gratuit et sans inscription compliquée : ${invU()}\n\nMon code, au cas où : ${cod(S.moi.code)}`;try{if(navigator.share)return await navigator.share({text:t})}catch(e){if(e.name==='AbortError')return}A.cp(t)};
 addEventListener('load',()=>setTimeout(invS,1400));
+{const c=LG0.conf[1];c.splice(c.findIndex(x=>x[0]==='La carte'),0,['Si tu envoies ton lien','Il contient ton prénom et ton code de pote. Qui a le lien peut te faire une demande, mais ne voit rien tant que tu n\'as pas accepté. Envoie-le seulement à des gens que tu connais.'])}
