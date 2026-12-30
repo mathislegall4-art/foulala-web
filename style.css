@@ -280,3 +280,11 @@ p.big{font-size:19px;line-height:1.4;font-weight:560}
 .tcs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:8px}.tcs button{border-radius:50%;aspect-ratio:1;max-width:58px;width:100%;min-width:0;min-height:0;padding:3px;border:2.5px solid transparent;justify-self:center}.tcs img{width:100%;height:100%;border-radius:50%;display:block}.tcs [aria-pressed=true]{border-color:var(--bl)}
 .g4.sel button{position:relative;transition:background .15s}.g4.sel [aria-pressed=true]{background:var(--soft)}.cko{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center}
 .b[disabled]{opacity:.55}
+/* semaine : série, bilan, course et muscu */
+.srl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:44px}.srl .gr{display:grid;gap:1px}.srl small{color:var(--mid);font-size:13.500px}.srl>svg{color:var(--mid)}
+.srn{min-width:38px;height:38px;padding:0 9px;border-radius:12px;background:#ffd166;color:#241c4a;display:grid;place-items:center;font-size:19px;font-weight:760}
+.hbn{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}.hbn .ic:disabled{opacity:.25}.huge.hb{text-align:center;margin:4px 0 0}
+.hbd{grid-template-columns:repeat(7,1fr);height:148px}.hbd em.on{color:var(--ink);font-weight:750}
+.srw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;text-align:center}.srw span{display:grid;justify-items:center;gap:5px}.srw i{width:100%;max-width:34px;aspect-ratio:1;border-radius:10px;background:var(--soft);display:grid;place-items:center}.srw .on i{background:#ffd166;color:#241c4a}.srw .no i{background:none;box-shadow:inset 0 0 0 1.500px var(--line)}.srw .nw i{outline:2px solid var(--ink);outline-offset:2px}.srw em{font-style:normal;font-size:11.500px;color:var(--mid);white-space:nowrap}
+.mzw{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.mzw>div{display:grid;justify-items:center;gap:6px;min-width:0}.mzw b{font-size:13px}.mzw i{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1.500px var(--line)}.mzw small{font-size:11.500px;color:var(--mid);overflow:hidden;text-overflow:ellipsis;max-width:100%}.mzw .off b{color:var(--mid)}
+@media(max-width:350px){.mzw small{font-size:10.500px;letter-spacing:-.01em}}
