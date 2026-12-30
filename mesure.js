@@ -27,13 +27,15 @@ function cFin(g){const B=g.B;if(!B?.length||!g.c0)return null;let m={s:[...g.c0.
   C[i]=[cl(s[2],CLO,CHI),Math.max(1e-6,pc)]}return C}
 /* remet la distance, les temps de passage et le relief à la bonne échelle */
 function finD(g){if(g.b?.v>0||g.b?.o>0)bloc(g,1);const C=cFin(g);if(!C)return;const B=g.B,Z=[[0,0,0]];let k=0,sv=0,sc=0;B.forEach((b,i)=>{k+=C[i][0]*b[3]+b[8];sv+=b[3];sc+=C[i][0]*b[3];Z.push([b[9]*1000,k,b[0]])});const live=g.km*1000,l=Z.at(-1);if(live-l[0]>.5)Z.push([live,l[1]+live-l[0],g.t]);let K=Z.at(-1)[1];if(!(K>0)||K/live<.7||K/live>1.5)return;
+ /* une seule vérité : moins de 1 % d'écart, c'est le bruit du GPS (simulé : ni la distance ni les temps n'y gagnent). La page garde alors exactement ce que la voix a dit. */
+ if(Math.abs(K-live)>=Math.max(12,live*.01)){
  /* objectif ou distance ronde annoncés pendant la sortie : on ne les reprend pas pour quelques mètres */
- const pal=[g.goal?.d,1,5,10,21.0975,42.195].filter(d=>d&&g.km>=d&&K<d*1000&&K>=d*985).pop(),to=pal?pal*1000+.5:Math.abs(K-live)<12?live:K;if(to!==K){for(const z of Z)z[1]*=to/K;K=to}
+ const pal=[g.goal?.d,1,5,10,21.0975,42.195].filter(d=>d&&g.km>=d&&K<d*1000&&K>=d*985).pop(),to=pal?pal*1000+.5:K;g.lv=+(live/1000).toFixed(2);if(to!==K){for(const z of Z)z[1]*=to/K;K=to}
  const at=(x,a,b)=>{let i=0,j=Z.length-1;if(x<=Z[0][a])return Z[0][b];if(x>=Z[j][a])return Z[j][b];while(j-i>1){const m=i+j>>1;Z[m][a]<=x?i=m:j=m}const w=Z[j][a]-Z[i][a];return Z[i][b]+(w>0?(Z[j][b]-Z[i][b])*(x-Z[i][a])/w:0)};
- const st=g.sp==='bike'?.25:.1,tr=[];for(let i=1;i*st<=K/1000+1e-9;i++)tr.push([+(i*st).toFixed(3),+at(i*st*1000,1,2).toFixed(1)]);g.al=g.al.map(([m,a])=>[Math.round(at(m,0,1)),a]);g.tr=tr;if(g.gap)g.gap*=K/live;g.km=K/1000;
+ const st=g.sp==='bike'?.25:.1,tr=[];for(let i=1;i*st<=K/1000+1e-9;i++)tr.push([+(i*st).toFixed(3),+at(i*st*1000,1,2).toFixed(1)]);g.al=g.al.map(([m,a])=>[Math.round(at(m,0,1)),a]);g.tr=tr;if(g.gap)g.gap*=K/live;g.km=K/1000}
  /* ce que ce téléphone a appris, pour partir juste la prochaine fois */
  if(sv>500){const v=C[C.length>>1][1],c=sc/sv,o=S.cal?.[g.sp],n=Math.min(4,o?.[1]||0),w=Math.min(1,6e-4/v);if(w>.25){S.cal=S.cal||{};S.cal[g.sp]=[+(((o?.[0]||0)*n+c*w)/(n+w)).toFixed(4),+(n+w).toFixed(2)]}}}
-{const e0=A.gend;A.gend=()=>{const g=U.g;if(g&&!g.fd&&g.B?.length){g.fd=1;try{finD(g)}catch(e){console.error(e)}}const r=e0(),l=U.v==='bilan'&&U.bl?.l;if(l?.r){l.m2=1;save()}return r}}
+{const e0=A.gend;A.gend=()=>{const g=U.g;if(g&&!g.fd&&g.B?.length){g.fd=1;try{finD(g)}catch(e){console.error(e)}}const r=e0(),l=U.v==='bilan'&&U.bl?.l;if(l?.r){l.m2=1;if(g.lv&&Math.abs(g.lv-l.km)>=.01)l.lv=g.lv;save()}return r}}
 /* sorties faites avant cette mesure : la vitesse les raccourcissait, mais leur tracé est bon. On remet la distance du tracé, une seule fois. */
 function recal(){let n=0;for(const l of S.log){const q=l.r&&S.gx[l.r];if(l.m2||l.man||!q?.p||!l.r.startsWith('g')||!GPS.includes(l.sp))continue;l.m2=1;let L=0;for(let i=2;i<q.p.length;i+=2)L+=q.o?dist(q.o,q.p[i-2],q.p[i-1],q.p[i],q.p[i+1]):Math.hypot(q.p[i]-q.p[i-2],q.p[i+1]-q.p[i-1]);const f=L/(l.km*1000);if(!(f>1.03&&f<1.35))continue;l.cor=l.km;l.km=q.km=Math.round(L/10)/100;const k=l.km/l.cor;if(l.tr){/* les temps de passage suivent */const T=[[0,0],...l.tr.map(([a,t])=>[a*k,t])],st=l.sp==='bike'?.25:.1,R=[];if(T.at(-1)[0]<l.km)T.push([l.km,l.s]);for(let i=1;i*st<=l.km+1e-9;i++)R.push([+(i*st).toFixed(3),+tAt(T,i*st).toFixed(1)]);l.tr=R}n++}if(n)save();return n}
 {const l0=loadMap;loadMap=async function(){try{recal()}catch(e){console.error(e)}/* Démarrer s'ouvre sur ton dernier sport */const z=S.log.filter(l=>GPS.includes(l.sp)).sort((a,b)=>b.t-a.t)[0];if(z&&!U.g&&SPS().includes(z.sp))U.sp=z.sp;return l0()}}
@@ -74,5 +76,5 @@ track=function(g,f){const G=MES[g.sp],n=f.t;let sp=f.v>=0&&f.v<=G.v*1.1?f.v:-1;i
  const st=g.sp==='bike'?.25:.1;for(let i=Math.floor(km0/st+1e-9)+1;i*st<=g.km+1e-9;i++)g.tr.push([+(i*st).toFixed(3),d<80?tq(i*st):+t1.toFixed(1)]);
  g.rc.push([g.t,g.D]);while(g.rc.length>2&&g.t-g.rc[1][0]>20)g.rc.shift();const a=g.rc[0];g.pv=g.D-a[1]>.012?(g.t-a[0])/(g.D-a[1]):0;
  if((n-b.t>=9e3||b.v+b.o>60)&&b.v+b.o>2)bloc(g);
- const u=KU(g.sp),i=Math.floor(g.km/u+1e-9)*u;if(i>Math.floor(km0/u+1e-9)*u){const T=[[0,0],...g.tr],lap=tAt(T,i)-tAt(T,i-u),ti=tAt(T,i);snd('ok');buzz(30);toast(`Kilomètre ${i} en ${g.sp==='bike'?pace('bike',u,lap):clock(lap)}`);if(!g.bl)say(`Kilomètre ${i}. Temps, ${spT(ti)}. ${g.sp==='bike'?'Vitesse, '+fr(u/lap*3600)+' kilomètres heure':'Ce kilomètre, '+spT(lap)+'. Moyenne, '+spT(ti/i)}.`)}
+ const u=KU(g.sp),i=Math.floor(g.km/u+1e-9)*u;if(i>Math.floor(km0/u+1e-9)*u){const T=[[0,0],...g.tr],lap=tAt(T,i)-tAt(T,i-u),ti=tAt(T,i);snd('ok');buzz(30);toast(`Kilomètre ${i} en ${g.sp==='bike'?pace('bike',u,lap):clock(lap)}`);if(!g.bl)say(kmV(g.sp,i,u,lap,ti))}
  const ob=g.goal;if(ob?.d&&km0<ob.d&&g.km>=ob.d)hitG()};

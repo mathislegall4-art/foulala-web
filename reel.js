@@ -1,5 +1,5 @@
 /* Version test : vrai GPS, vraie carte (IGN), tout reste sur le téléphone. Chargé après les autres fichiers, il remplace ce qui était simulé. */
-const VER='Appli 0.8',R0=6378137,RAD=Math.PI/180;
+const VER='Appli 0.8.1',R0=6378137,RAD=Math.PI/180;
 POSTS.length=0;for(const k in PO)delete PO[k];for(const k in FIND)delete FIND[k];
 /* ---- latitude, longitude vers mètres autour d'un point o ---- */
 const mX=lo=>R0*lo*RAD,mY=la=>R0*Math.log(Math.tan(Math.PI/4+la*RAD/2));
