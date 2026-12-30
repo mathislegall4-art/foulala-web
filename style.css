@@ -290,3 +290,5 @@ p.big{font-size:19px;line-height:1.4;font-weight:560}
 @media(max-width:350px){.mzw small{font-size:10.500px;letter-spacing:-.01em}}
 /* bouton clair posé sur un encadré : il doit se voir */
 .note:not(.al):not(.sos) .b.wh{background:var(--soft2)}.note:not(.al):not(.sos) .b.wh:active{background:var(--fld)}
+/* un seul bouton : toute la largeur */
+.two>.b:only-child{grid-column:1/-1}

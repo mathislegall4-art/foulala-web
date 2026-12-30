@@ -35,7 +35,7 @@ function finD(g){if(g.b?.v>0||g.b?.o>0)bloc(g,1);const C=cFin(g);if(!C)return;co
  const st=g.sp==='bike'?.25:.1,tr=[];for(let i=1;i*st<=K/1000+1e-9;i++)tr.push([+(i*st).toFixed(3),+at(i*st*1000,1,2).toFixed(1)]);g.al=g.al.map(([m,a])=>[Math.round(at(m,0,1)),a]);g.tr=tr;if(g.gap)g.gap*=K/live;g.km=K/1000}
  /* ce que ce téléphone a appris, pour partir juste la prochaine fois */
  if(sv>500){const v=C[C.length>>1][1],c=sc/sv,o=S.cal?.[g.sp],n=Math.min(4,o?.[1]||0),w=Math.min(1,6e-4/v);if(w>.25){S.cal=S.cal||{};S.cal[g.sp]=[+(((o?.[0]||0)*n+c*w)/(n+w)).toFixed(4),+(n+w).toFixed(2)]}}}
-{const e0=A.gend;A.gend=()=>{const g=U.g;if(g&&!g.fd&&g.B?.length){g.fd=1;try{finD(g)}catch(e){console.error(e)}}const r=e0(),l=U.v==='bilan'&&U.bl?.l;if(l?.r){l.m2=1;if(g.lv&&Math.abs(g.lv-l.km)>=.01)l.lv=g.lv;save()}return r}}
+{const e0=A.gend;A.gend=()=>{const g=U.g;if(g&&!g.fd&&g.B?.length){g.fd=1;try{finD(g)}catch(e){console.error(e)}}const r=e0(),l=U.v==='bilan'&&U.bl?.l;if(g&&l?.r){l.m2=1;if(g.lv&&Math.abs(g.lv-l.km)>=.01)l.lv=g.lv;save()}return r}}
 /* sorties faites avant cette mesure : la vitesse les raccourcissait, mais leur tracé est bon. On remet la distance du tracé, une seule fois. */
 function recal(){let n=0;for(const l of S.log){const q=l.r&&S.gx[l.r];if(l.m2||l.man||!q?.p||!l.r.startsWith('g')||!GPS.includes(l.sp))continue;l.m2=1;let L=0;for(let i=2;i<q.p.length;i+=2)L+=q.o?dist(q.o,q.p[i-2],q.p[i-1],q.p[i],q.p[i+1]):Math.hypot(q.p[i]-q.p[i-2],q.p[i+1]-q.p[i-1]);const f=L/(l.km*1000);if(!(f>1.03&&f<1.35))continue;l.cor=l.km;l.km=q.km=Math.round(L/10)/100;const k=l.km/l.cor;if(l.tr){/* les temps de passage suivent */const T=[[0,0],...l.tr.map(([a,t])=>[a*k,t])],st=l.sp==='bike'?.25:.1,R=[];if(T.at(-1)[0]<l.km)T.push([l.km,l.s]);for(let i=1;i*st<=l.km+1e-9;i++)R.push([+(i*st).toFixed(3),+tAt(T,i*st).toFixed(1)]);l.tr=R}n++}if(n)save();return n}
 {const l0=loadMap;loadMap=async function(){try{recal()}catch(e){console.error(e)}/* Démarrer s'ouvre sur ton dernier sport */const z=S.log.filter(l=>GPS.includes(l.sp)).sort((a,b)=>b.t-a.t)[0];if(z&&!U.g&&SPS().includes(z.sp))U.sp=z.sp;return l0()}}
@@ -57,7 +57,7 @@ track=function(g,f){const G=MES[g.sp],n=f.t;let sp=f.v>=0&&f.v<=G.v*1.1?f.v:-1;i
  const vraie=sp>=0;/* une vitesse manque de temps en temps : on prend celle du chemin */if(!vraie&&g.dop&&dt<5&&k.s>=0){const v=Math.hypot(k.u,k.w)/c;sp=v<=G.v?v:-1}
  k.t=n;const s0=k.s,on=sp>=G.stop,on0=s0>=G.stop;k.s=sp;
  /* distance de ce pas : v selon la vitesse (brute), o hors vitesse ; et le témoin des positions */
- const wd=temoin(g,X,Y,f.ac,n),ch=dist(g.o,x0,y0,k.x,k.y);let v=0,o=0;if(sp>=0&&s0>=0){v=((on?sp:0)+(on0?s0:0))/2*dt;if(dt>4&&(ch>c*v*1.25+f.ac||c*v>ch*1.5+f.ac+dt)){v=0;o=ch}}else if(dt>4)o=ch;
+ const wd=temoin(g,X,Y,f.ac,n),ch=dist(g.o,x0,y0,k.x,k.y);let v=0,o=0;if(sp>=0&&s0>=0){v=((on?sp:0)+(on0?s0:0))/2*dt;if(dt>60||dt>4&&(ch>c*v*1.25+f.ac||c*v>ch*1.5+f.ac+dt)){v=0;o=ch}}else if(dt>4)o=ch;
  const vd=c*v+o,F=g.fe=g.fe||[];F.push([n,vd,wd,vraie?1:0,X,Y]);while(F.length&&n-F[0][0]>75e3)F.shift();let sv=0,sw=0,nv=0;for(const e of F){sv+=e[1];sw+=e[2];nv+=e[3]}const du=(n-F[0][0])/1e3;
  if(!g.dop){v=0;o=wd}if(du>18||du>6&&sv<2){/* impossible d'avoir parcouru moins que la ligne droite : la vitesse ment, ou elle manque */const net=Math.hypot(X-F[0][4],Y-F[0][5]),faux=nv<F.length*.6||net>sv*1.25+Math.min(40,f.ac*2)+10;if(g.dop&&faux){g.dop=0;o+=Math.max(0,(nv<F.length*.6?Math.max(net,sw*.95):net)-sv)}else if(!g.dop&&!faux&&nv>F.length*.8&&du>40&&sv>sw*.6)g.dop=1}
  /* à l'arrêt : le chrono s'arrête, et le temps passé debout est rendu */
@@ -78,3 +78,18 @@ track=function(g,f){const G=MES[g.sp],n=f.t;let sp=f.v>=0&&f.v<=G.v*1.1?f.v:-1;i
  if((n-b.t>=9e3||b.v+b.o>60)&&b.v+b.o>2)bloc(g);
  const u=KU(g.sp),i=Math.floor(g.km/u+1e-9)*u;if(i>Math.floor(km0/u+1e-9)*u){const T=[[0,0],...g.tr],lap=tAt(T,i)-tAt(T,i-u),ti=tAt(T,i);snd('ok');buzz(30);toast(`Kilomètre ${i} en ${g.sp==='bike'?pace('bike',u,lap):clock(lap)}`);if(!g.bl)say(kmV(g.sp,i,u,lap,ti))}
  const ob=g.goal;if(ob?.d&&km0<ob.d&&g.km>=ob.d)hitG()};
+
+/* ---- la vraie vie : heure du téléphone qui recule, GPS muet à l'arrêt, voiture après une course oubliée ---- */
+const photo=g=>({t:g.t,km:g.km,q:g.q.length,B:g.B?.length||0,al:g.al.length,n:g.k?.t||0});
+{const t0=track;track=function(g,f){const h=Date.now()-performance.now();
+ /* l'heure a reculé : on repart de la nouvelle heure, sans perdre ce qui est fait */
+ if(g.hh!==undefined&&h<g.hh-3e3&&!document.hidden){const d=h-g.hh;if(g.d0)g.d0+=d;g.k=null;g.sf=g.wt=0;g.fe=[];g.vd=g.vz=null;g.last=Math.min(Date.now(),f.t)-1e3}g.hh=h;
+ /* rien reçu du GPS pendant plus de 45 secondes et toujours au même endroit : c'est une pause, pas de la course */
+ if(g.k&&S.ap&&!g.bl&&!g.ap){const dt=(f.t-g.k.t)/1e3;if(dt>45){const[X,Y]=toXY(g.o,f.la,f.lo);if(dist(g.o,g.k.x,g.k.y,X,Y)<Math.max(f.ac*1.2+10,dt*.25)){g.t=Math.max(g.a0||0,(g.tk??g.t)+2);g.last=f.t;g.k=null;g.fe=[];g.ap=1;g.pv0=g.pt0=g.mv=g.sf=0;g.px=X;g.py=Y;$('apz')?.removeAttribute('hidden');if(dt>180&&!document.hidden)toast(`GPS muet pendant ${Math.round(dt/60)} minutes, et tu n'as pas bougé : ce temps n'est pas compté.`)}}}
+ const p=g.vp;t0(g,f);g.tk=g.t;
+ /* trop vite, trop longtemps : une voiture, un bus. On retient l'endroit, et on demandera à la fin */
+ const[X,Y]=toXY(g.o,f.la,f.lo),dt=p?(f.t-p[2])/1e3:0,v=f.v>=0?f.v:dt>.4&&dt<20?Math.hypot(X-p[0],Y-p[1])/dt:-1;if(!p||dt>.4)g.vp=[X,Y,f.t];if(v<0||g.vs||f.ac>40)return;
+ const M=g.sp==='bike'?21:7.2,N=g.sp==='bike'?40e3:25e3;if(v<.6)g.vz={...photo(g),n:f.t};if(v>M){if(!g.vd)g.vd={...photo(g),n:f.t};g.vl=f.t;if(f.t-g.vd.n>N){g.vs=g.vz&&g.vd.n-g.vz.n<12e4?g.vz:g.vd;g.vd=null;if(g.vs.km<.1){g.vs=null;return}toast('Tu vas très vite. Si tu es en voiture, pense à terminer ta sortie.');say('Tu vas très vite. Si tu es en voiture, pense à terminer ta sortie.')}}else if(g.vd&&f.t-g.vl>8e3)g.vd=null}}
+/* à la fin, on propose de couper là où ça roulait */
+{const e0=A.gend;A.gend=()=>{const g=U.g;if(!g?.vs||g.vq||g.km-g.vs.km<.15)return e0();g.st='pause';keep();sheet(`<h2>Tu as roulé à la fin ?</h2><p>À partir de ${fx(g.vs.km,2)} km, tu vas bien trop vite pour ${{run:'une course',walk:'une marche',bike:'un vélo'}[g.sp]}. Si tu étais en voiture ou en bus, coupe là : ta vraie sortie reste juste.</p><button type="button" class="b w" data-a="gcut:1">Garder ${fx(g.vs.km,2)} km en ${clock(g.vs.t)}</button><button type="button" class="b w wh" data-a="gcut:0">Tout garder, ${fx(g.km,2)} km</button>`)}}
+A.gcut=c=>{const g=U.g;if(!g)return closeSheet();g.vq=1;if(+c&&g.vs){const v=g.vs;g.km=v.km;g.t=v.t;g.tr=g.tr.filter(x=>x[0]<=v.km+1e-9);g.q=g.q.slice(0,Math.max(4,v.q));g.al=g.al.slice(0,v.al);if(g.B)g.B=g.B.slice(0,v.B);g.b=null;g.k=null;delete g.goal}closeSheet();A.gend()};

@@ -67,7 +67,7 @@ function mkM(o){const mr=o.v===0?1:0,vr=volR(),v=o.kn&&vr>=3&&(o.v===(vr<9?6:vr<
  p.dy=(o.dy||mzB(p)).slice();p.h=[{w:0,o:mzO(mzK(p),p.dy).o}];return p}
 const mzBad=p=>{const D=Array(7).fill(0);mzOr(p,0).forEach((k,i)=>D[p.dy[i]]=k);for(let d=0;d<7;d++){const x=D[(d+6)%7],y=D[d];if(MZL[x]>=1.3&&(y==='q'||y==='l'))return{x:(d+6)%7,y:d,q:y}}return null};
 const mzIc=(k,s=34)=>spI(RN[k]?'run':'gym',s);
-const mzSh={q:'Rapide',l:'Longue',e:'Tranquille',m:'Course',F:'Tout',A:'Tout',B:'Tout',P:'Haut',J:'Jambes',T:'Haut',H:'Haut',G:'Haut',K:'Jambes'};
+const mzSh={q:'Rapide',l:'Longue',e:'Calme',m:'Course',F:'Tout',A:'Tout',B:'Tout',P:'Haut',J:'Jambes',T:'Haut',H:'Haut',G:'Haut',K:'Jambes'};
 function mzWhy(p){const o=mzOr(p,0),b=mzBad(p);if(b)return`<div class="note al"><b>Tes jambes seront lourdes ${JR[b.y]}</b><p>Tu les travailles ${JR[b.x]}, la veille d'une course ${b.q==='q'?'rapide':'longue'}. Ces jours-là, je ne peux pas faire mieux.</p><button type="button" class="b s" data-a="mzbd">Me proposer d'autres jours</button></div>`;
  const j=o.findIndex(k=>MZL[k]===2),q=o.findIndex(k=>k==='q'||k==='l'),r=o.map((k,i)=>[k,p.dy[i]]).filter(([k])=>k==='q'||k==='l'||k==='m').map(([k,d])=>[k,(d-p.dy[j]+7)%7]).sort((a,b)=>a[1]-b[1])[0];
  return`<p><b>${JR[p.dy[j]].replace(/^./,c=>c.toUpperCase())}, tu travailles les jambes.</b> ${r&&q>=0?`La course dure suivante arrive ${r[1]} jours après : elles ont le temps de récupérer.`:'Tes courses sont tranquilles et jamais collées, pour laisser tes jambes s\'habituer.'}</p>`}

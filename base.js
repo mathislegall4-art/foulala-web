@@ -111,7 +111,9 @@ const bars3=(b,d)=>`<div class="b3">${BN.map((n,i)=>`<div><span>${n}</span><b>${
 let shF=null,toT;
 function sheet(h){shF=shF||document.activeElement;$('sheet').innerHTML=`<div class="sh" role="dialog" aria-modal="true" tabindex="-1"><button type="button" class="ic x" data-a="close" aria-label="Fermer">${I('x',22)}</button>${h}</div>`;$('sheet').hidden=false;document.body.style.overflow='hidden';$('sheet').firstChild.focus({preventScroll:true});paint()}
 function closeSheet(){if($('sheet').hidden)return;$('sheet').hidden=true;$('sheet').innerHTML='';document.body.style.overflow='';try{shF?.isConnected&&shF.focus({preventScroll:true})}catch{}shF=null}
-let toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toT);toT=setTimeout(()=>$('toast').classList.remove('on'),2800)};
+/* un message ne suit pas sur la page d'après */
+let TT0=0;const tOff=()=>{if(Date.now()-TT0>350)$('toast').classList.remove('on')};
+let toast=t=>{TT0=Date.now();$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(toT);toT=setTimeout(()=>$('toast').classList.remove('on'),2800)};
 let buzz=n=>{try{navigator.vibrate?.(n)}catch{}};
 
 /* thème clair ou sombre, réglable ou automatique */

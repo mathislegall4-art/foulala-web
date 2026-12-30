@@ -14,8 +14,8 @@ function draw(top){
   if(id&&same&&$(id)&&$(id)!==document.activeElement&&/INPUT|TEXTAREA|SELECT/.test($(id).tagName)){$(id).focus({preventScroll:true});if(sel!==null)try{$(id).setSelectionRange(sel,sel)}catch{}}
   lastV=U.v+U.a;P[U.v]?.();paint();haut();
 }
-A.go=(v,a=null)=>{closeSheet();if(v==='progs'&&a){U.ps=a==='run'&&U.psv?U.ps:a;U.psv=1;a=null}if(v==='demarrer'&&U.g)v='live';if(U.v===v&&U.a===a&&!ROOT.includes(v))return;if(ROOT.includes(v)){U.bk=[];U.pick=0;U.more=0}else if((!['live','bienvenue'].includes(U.v)||v==='legal')&&!(U.v==='demarrer'&&v==='live'))U.bk.push({v:U.v,a:U.a});U.q='';U.v=v;U.a=a;if(ROOT.includes(v)&&location.hash!=='#'+v)try{history.replaceState(null,'','#'+v)}catch{}draw(1)};
-A.back=()=>{const b=U.bk.pop();U.q='';U.pick=0;U.v=b?.v||(S.on?'accueil':'bienvenue');U.a=b?.a??null;if(U.v==='live'&&!U.g||U.v==='seance'&&!S.ss)U.v='accueil';if(U.v==='bilan'&&!U.bl)U.v='accueil';snd('tick');draw(1)};
+A.go=(v,a=null)=>{closeSheet();tOff();if(v==='progs'&&a){U.ps=a==='run'&&U.psv?U.ps:a;U.psv=1;a=null}if(v==='demarrer'&&U.g)v='live';if(U.v===v&&U.a===a&&!ROOT.includes(v))return;if(ROOT.includes(v)){U.bk=[];U.pick=0;U.more=0}else if((!['live','bienvenue'].includes(U.v)||v==='legal')&&!(U.v==='demarrer'&&v==='live'))U.bk.push({v:U.v,a:U.a});U.q='';U.v=v;U.a=a;if(ROOT.includes(v)&&location.hash!=='#'+v)try{history.replaceState(null,'','#'+v)}catch{}draw(1)};
+A.back=()=>{tOff();const b=U.bk.pop();U.q='';U.pick=0;U.v=b?.v||(S.on?'accueil':'bienvenue');U.a=b?.a??null;if(U.v==='live'&&!U.g||U.v==='seance'&&!S.ss)U.v='accueil';if(U.v==='bilan'&&!U.bl)U.v='accueil';snd('tick');draw(1)};
 A.close=()=>{closeSheet()};
 document.addEventListener('click',e=>{if(e.target===$('sheet'))return A.close();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[n,...a]=b.dataset.a.split(':');A[n]?.(...a)});
 document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.dataset.f;if(!id)return;const i=e.target.querySelector('input'),t=i.value.trim();if(!t)return i.focus();(S.cm[id]=S.cm[id]||[]).push(t);i.value='';save();snd('ok');draw()});
@@ -25,13 +25,13 @@ document.addEventListener('input',e=>{const t=e.target,v=t.value,L=()=>U.v==='bi
   if(t.id==='g-g')return void(U.oe.o.g=+v);if(t.id==='g-t')return void(U.oe.o.t=pT(tF(t)));if(t.id==='g-id'){U.oe.o.id=v;return obS()}
   if(t.id==='o-d'){const d=Date.parse(v+'T12:00');U.ob.d=v;if(d>Date.now()){U.ob.w=Math.max(1,Math.floor((d-Date.now())/6048e5));$('o-w').value=U.ob.w;$('obo').innerHTML=obo()}return}
   if(t.id.startsWith('o-')&&$('obo')){U.ob[t.id.slice(2)]=v;return void($('obo').innerHTML=obo())}
-  if(t.id.startsWith('n-')){U.ma[t.id.slice(2)]=v;return void($('mao').innerHTML=mao())}
+  if(t.id.startsWith('n-')){U.ma[t.id.slice(2)]=v;save();return void($('mao').innerHTML=mao())}
   if(t.id==='r-t'){const k=pT(tF(t)),p=k/ref().d;if(p>=150&&p<=900){S.rf.t=k;save();$('rfo').innerHTML=rfo()}return}
   if(t.id==='m-km'||t.id==='m-t'){if(t.id==='m-t')U.mn.t=tF(t);else U.mn.km=v;return}
   if(t.id==='p-nm'){S.name=v.trim()||'Moi';return save()}});
 document.addEventListener('change',e=>{if(e.target.id==='r-d'){const t=pred(+e.target.value);S.rf={d:+e.target.value,t:Math.round(t)};save();return draw()}if(e.target.id==='gpx')return loadGpx(e.target.files[0]);if(e.target.dataset.pho)loadPic(e.target.files[0],e.target.dataset.pho)});
 document.addEventListener('keydown',e=>{if($('sheet').hidden)return;if(e.key==='Escape')return A.close();if(e.key==='Tab'){const f=[...$('sheet').querySelectorAll('button:not([disabled]),input,select,textarea')];if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
-addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(S.on&&ROOT.includes(v)&&v!==U.v)A.go(v)});
+addEventListener('hashchange',()=>{if(Date.now()-(U.ph||0)<400)return;const v=location.hash.slice(1);if(S.on&&ROOT.includes(v)&&v!==U.v)A.go(v)});
 addEventListener('resize',()=>{LM&&(LM.dirty=1);paint()});
 /* bande sous l'heure : dès que la page défile, sauf tant que le paysage est derrière */
 const haut=()=>{const h=$('hero'),b=parseFloat(getComputedStyle(document.body,'::before').height)||0;document.body.classList.toggle('ht',b>0&&scrollY>2&&!(h&&h.getBoundingClientRect().bottom-26>b))};
