@@ -56,7 +56,7 @@ A.exo=id=>{U.x=id;const x=XI[id],l=last(id),g=sugg(id);snd('tick');sheet(`<h2>${
 A.one=id=>{closeSheet();U.pick=0;if(!S.ss)startSS('Séance libre',[id]);else addEx(id);A.go('seance')};
 
 /* ---- séance ---- */
-const mkEx=id=>{const p=plan(XI[id]),g=sugg(id);return{id,sets:Array.from({length:Math.min(6,p.n)},()=>({kg:g.kg,r:g.r,ok:0}))}};
+const mkEx=id=>{const p=plan(XI[id]),g=sugg(id);return{id,...(g.kg&&!heavy(XI[id])?{l:1}:{}),sets:Array.from({length:Math.min(6,p.n)},()=>({kg:g.kg,r:g.r,ok:0}))}};
 function startSS(n,ids){S.ss={t0:Date.now(),n,ex:ids.map(mkEx)};save()}
 const addEx=id=>{if(S.ss.ex.some(e=>e.id===id))return toast('Déjà dans ta séance');S.ss.ex.push(mkEx(id));save()};
 A.newss=()=>{if(!S.ss)startSS('Séance libre',[]);U.pick=0;A.go('seance')};
