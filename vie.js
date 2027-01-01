@@ -1,7 +1,7 @@
 /* Scènes vivantes : le paysage de l'accueil, qu'on traverse, et la piste de la bande, qu'on rejoue */
 const VH={el:null,g:null,w:0,h:0,D:1,s:null,t:0,seen:1},still=matchMedia('(prefers-reduced-motion:reduce)').matches,sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
 const grad=(g,x0,y0,x1,y1,L)=>{const q=g.createLinearGradient(x0,y0,x1,y1);L.forEach(([k,c])=>q.addColorStop(k,c));return q};
-function vhIn(sc){const h=$('hero');if(!h)return;if(!VH.el){const c=VH.el=document.createElement('canvas');c.className='vh';c.setAttribute('aria-hidden','true');VH.g=c.getContext('2d');vhEv(c)}h.prepend(VH.el);const n=VH.s!==sc;VH.s=sc;VH.w=0;vhS();if(n)sc.open?.();sc.txt?.(1);VH.dirty=1}
+function vhIn(sc){const h=$('hero');if(!h)return;if(!VH.el){const c=VH.el=document.createElement('canvas');c.className='vh';c.setAttribute('aria-hidden','true');VH.g=c.getContext('2d');vhEv(c)}h.prepend(VH.el);const n=VH.s!==sc;VH.s=sc;VH.w=0;vhS();if(n)sc.open?.();sc.txt?.(1);VH.dirty=1;vhGo()}
 function vhS(){const c=VH.el,w=c.clientWidth,h=c.clientHeight;if(!w||w===VH.w&&h===VH.h)return;VH.w=w;VH.h=h;VH.D=Math.min([2,1.25,.8,.8][VH.q||0],devicePixelRatio||1);c.width=Math.round(w*VH.D);c.height=Math.round(h*VH.D);VH.s?.size?.(w,h)}
 const vu=()=>{if(!S.vhu){S.vhu=1;save();$('hnt')?.classList.add('off')}};
 /* doigt : horizontal pour nous, vertical pour la page */
@@ -12,8 +12,13 @@ function vhEv(c){let p=null;const at=e=>{const r=c.getBoundingClientRect();retur
   const up=e=>{if(!p||e.pointerId!==p.id)return;const q=p;p=null;const old=e.timeStamp-q.t>90,tap=e.type==='pointerup'&&q.m<9&&e.timeStamp-q.t0<450;VH.s?.up?.(old?0:q.vx,old?0:q.vy,tap,q.x,q.y)};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
 /* si le téléphone peine, le dessin s'allège tout seul : moins de points, puis moins d'images par seconde */
 const slow=(d,k='sl')=>{if(d>1500)return 0;VH[k]=Math.max(0,(VH[k]||0)+(d>260?4:d>52?1:-.5));if(VH[k]<14)return 0;VH[k]=0;VH.q=Math.min(3,(VH.q||0)+1);VH.w=0;return 1};
-function vhTick(t){const c=VH.el;if(!c||!c.isConnected||document.hidden||!VH.s)return;if(c.getBoundingClientRect().bottom<4)return;if(!$('sheet').hidden)return;if(VH.s.calm?.()&&(VH.fr=!VH.fr))return;if(VH.q>1&&t-VH.t<(VH.q>2&&VH.s.calm?.()?480:60))return;VH.on=1;const dt=Math.min(.05,(t-VH.t)/1e3||.016);VH.t=t;vhS();if(!VH.w)return;VH.g.setTransform(VH.D,0,0,VH.D,0,0);VH.s.step(dt,t/1e3);VH.s.draw(VH.g,VH.w,VH.h,t/1e3)}
-(function lp(t){requestAnimationFrame(lp);if(VH.on&&!document.hidden)slow(t-VH.r);VH.r=t;VH.on=0;vhTick(t)})(0);
+const vhVu=()=>{const c=VH.el;return!!c&&c.isConnected&&!document.hidden&&!!VH.s&&$('sheet').hidden&&c.getBoundingClientRect().bottom>=4};
+function vhTick(t,lent){if(!vhVu())return;if(!lent&&VH.s.calm?.()&&(VH.fr=!VH.fr))return;if(VH.q>1&&t-VH.t<(VH.q>2&&VH.s.calm?.()?480:60))return;VH.on=1;const dt=Math.min(.05,(t-VH.t)/1e3||.016);VH.t=t;vhS();if(!VH.w)return;VH.g.setTransform(VH.D,0,0,VH.D,0,0);VH.s.step(dt,t/1e3);VH.s.draw(VH.g,VH.w,VH.h,t/1e3)}
+/* batterie : pas de paysage à l'écran, rien ne tourne ; personne ne touche depuis 20 secondes, 12 images par seconde suffisent */
+let vhR=0,vhT=0;const vhLent=()=>VH.s?.calm?.()&&Date.now()-(U.tch||0)>2e4;
+function lp(t){vhR=0;if(VH.on&&!document.hidden)slow(t-VH.r);VH.r=t;VH.on=0;if(!vhVu())return void(vhT=setTimeout(vhZ,500));if(vhLent())return vhZ();vhR=requestAnimationFrame(lp);vhTick(t)}
+function vhZ(){vhT=0;if(!vhVu())return void(vhT=setTimeout(vhZ,500));if(!vhLent())return vhGo();vhT=setTimeout(vhZ,83);vhTick(performance.now(),1);VH.on=0}
+const vhGo=()=>{if(vhT){clearTimeout(vhT);vhT=0}if(!vhR)vhR=requestAnimationFrame(lp)};vhGo();
 /* haut dans le ciel, la lune et le soleil s'écartent du titre */
 const loin=(x,y,w,h)=>x+(Math.max(x,w*.87)-x)*(1-sm(h*.34,h*.46,y));
 /* où le titre est écrit : nuages et oiseaux s'effacent derrière lui, sinon le blanc se perd sur le blanc */
@@ -50,7 +55,7 @@ const PAY={x:null,v:0,tg:null,ph:0,wh:0,dir:1,run:0,jump:0,wave:0,drag:0,nw:3,
   if(this.jv||this.jump){this.jump+=(this.jv||0)*dt;this.jv=(this.jv||0)-760*dt;if(this.jump<=0){this.jump=0;this.jv=0}}if(this.wave>0)this.wave-=dt;this.nw-=dt;if(this.nw<0){this.nw=7+rnd(t)*6;if(this.run<.05&&Math.abs(this.x-this.now())<.05)this.wave=1.6}
   this.txt()},
  sport(){const s=this.near(this.x);if(s.l&&Math.abs(s.x-this.x)<.34)return s.l.sp==='gym'&&(this.run>.2||Math.abs(s.x-this.x)>.05)?'run':s.l.sp;return'run'},
- txt(f){const e=$('htx');if(!e||!this.st)return;const s=this.near(this.x),k=Math.abs(s.x-this.x)<.17?s:null,h=p2h(((this.x%1)+1)%1),d=new Date(addD(day0(Date.now()),Math.floor(this.x))),dn=d.toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase()),K=k?'k'+k.x+S.log.length:'h'+dn+Math.round(h);
+ txt(f){const e=$('htx');if(!e||!this.st)return;const s=this.near(this.x),k=Math.abs(s.x-this.x)<.17?s:null,h=p2h(((this.x%1)+1)%1),d=new Date(addD(day0(Date.now()),Math.floor(this.x))),dn=df({weekday:'long'}).format(d).replace(/^./,c=>c.toUpperCase()),K=k?'k'+k.x+S.log.length:'h'+dn+Math.round(h);
   if(this.day!==d.getDate()||f){this.day=d.getDate();document.querySelectorAll('.wd [data-d]').forEach(b=>b.classList.toggle('at',+b.dataset.d===Math.floor(this.x)))}if(K===this.K&&!f)return;this.K=K;
   e.innerHTML=!k?`<p>${dn}</p><h2>${Math.round(h)%24} h</h2>`:k.now?hello():k.l?`<p>${dn}, ${new Date(k.l.t).getHours()} h</p><h2>${esc(title(k.l))}</h2><button type="button" class="pil" data-a="go:act:${k.l.id}">${k.l.sp==='gym'?`${pl(k.l.sets.length,'série')}, ${dur(k.l.s)}`:`${fx(k.l.km,1)} km en ${clock(k.l.s)}`}${I('next',17)}</button>`:k.d>0?`<p>${dn}</p><h2>${futur(k.d)[0]}</h2>${futur(k.d)[1]}`:`<p>${dn}</p><h2>${S.d0&&+d<day0(S.d0)?'Avant Foulala':'Repos'}</h2>`},
  draw(g,w,h,t){const x=this.x,cam=x*this.dw,H=p2h(((x%1)+1)%1),[c1,c2,c3,am,ak]=sky(H),nt=ak>.3?sm(.3,.55,ak):0,TC=new Map(),T=c=>{let v=TC.get(c);if(!v)TC.set(c,v=mixc(c,am,ak));return v},gx=w*(this.gk||.44),GY=h*.835;
@@ -135,7 +140,7 @@ const PIS={d:0,v:0,tg:0,rot:0,lp:{},cr:[],
  up(vx,vy,tap,x,y){this.on=0;if(tap){const m=this.hit?.find(m=>Math.hypot(m.x-x,m.y-y)<26);if(m){snd('tick');return m.k==='me'?A.go('profil'):A.go('pote',m.k)}if(Math.hypot(x-this.cx,y-this.cy)<this.R-this.lw*5.5){this.d=0;this.tg=this.N;this.pl=1;this.v=0;snd('like')}return}},
  step(dt,t){if(!this.K)this.open();if(this.on)this.v*=.8;else if(this.tg!==null){const D=this.tg-this.d,k=this.pl?this.N/3.4:9;this.d=cl(this.d+(this.pl?Math.min(k*dt,Math.max(D,0)*3.2*dt+.02):D*k*dt),0,this.N);if(Math.abs(D)<.02){this.d=this.tg;this.pl=0}}else{this.d=cl(this.d+this.v*dt,0,this.N);this.v*=Math.exp(-dt*1.9);if(this.d>=this.N||this.d<=0)this.v=0}this.go=Math.abs(this.on||this.pl?1:this.v);this.txt()},
  txt(f){const e=$('htx');if(!e)return;const q=Math.floor(this.d)+'|'+(this.d>=this.N-.01);if(q===this.qk&&!f)return;this.qk=q;const fin=this.d>=this.N-.01;if(!this.K)return;const R=this.K.map(([k,a])=>[k,this.val(a,this.d)]).sort((a,b)=>b[1]-a[1]),i=R.findIndex(r=>r[0]==='me'),g=i?R[i-1]:null;
-  e.innerHTML=fin?`<p>${new Date().toLocaleDateString('fr-FR',{month:'long'}).replace(/^./,c=>c.toUpperCase())}, avec ta bande</p><h2>${!S.fr.length?'Elle attend tes potes':i?`${hM(Math.max(1,g[1]-R[i][1]))} derrière ${esc(who(g[0]).n)}`:'Tu es en tête'}</h2>`:`<p>Tu rejoues le mois</p><h2>${R[0][0]==='me'?(S.fr.length?'Tu mènes':'Ta piste'):esc(who(R[0][0]).n)+' mène'}</h2>`},
+  e.innerHTML=fin?`<p>${df({month:'long'}).format(new Date()).replace(/^./,c=>c.toUpperCase())}, avec ta bande</p><h2>${!S.fr.length?'Elle attend tes potes':i?`${hM(Math.max(1,g[1]-R[i][1]))} derrière ${esc(who(g[0]).n)}`:'Tu es en tête'}</h2>`:`<p>Tu rejoues le mois</p><h2>${R[0][0]==='me'?(S.fr.length?'Tu mènes':'Ta piste'):esc(who(R[0][0]).n)+' mène'}</h2>`},
  ring(g,r,w,c,d){const{cx,cy,L}=this;g.beginPath();g.moveTo(cx+r,cy+L);g.lineTo(cx+r,cy-L);g.arc(cx,cy-L,r,0,Math.PI,true);g.lineTo(cx-r,cy+L);g.arc(cx,cy+L,r,Math.PI,0,true);g.closePath();if(d)g.setLineDash(d);g.lineWidth=w;g.strokeStyle=c;g.stroke();g.setLineDash([])},
  draw(g,w,h,t){const dk=dark(),{cx,cy,L,R,lw}=this,T=dk?c=>mixc(c,'#1c1650',.34):c=>c;g.fillStyle=grad(g,0,0,w*.3,h,dk?[[0,'#3a1f6e'],[1,'#7a2f6c']]:[[0,'#ff9a5c'],[.5,'#ffb75e'],[1,'#ffd36e']]);g.fillRect(0,0,w,h);
   /* tribunes : une ola qui tourne */

@@ -12,7 +12,6 @@ addEventListener('load',()=>setTimeout(()=>{try{if(sessionStorage.fgps){delete s
 /* marche sans réseau, et prévient quand une nouvelle version est là */
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(r=>r.addEventListener('updatefound',()=>{const w=r.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Nouvelle version prête : ferme et rouvre Foulala')})})).catch(()=>{});
 /* dans la poche : sans toucher pendant 30 secondes, l'écran devient noir et ne réagit plus. La sortie continue, la batterie dure plus longtemps. */
-U.tch=Date.now();document.addEventListener('pointerdown',()=>{U.tch=Date.now()},{capture:true,passive:true});
 setInterval(()=>{const g=U.g;if(U.v!=='live'||!g||g.st!=='run'||g.lk||U.cd||g.sp==='bike'||S.vk===0||!$('sheet').hidden||document.hidden)return;if(Date.now()-Math.max(U.tch,g.d0||0)>3e4){g.lk=1;draw()}},2e3);
 {const v0=V.reglages;V.reglages=()=>{if(S.vk===undefined)S.vk=1;return v0().replace('<section class="sec"><h2>Version test</h2>',`<section class="sec"><h2>Dans la poche</h2><div class="lis">${sw('vk','Écran noir tout seul','En course et en marche, après 30 secondes sans toucher. La sortie continue')}</div></section><section class="sec"><h2>Version test</h2>`)}}
 /* le téléphone peut refuser de garder l'écran allumé (mode Économie d'énergie) : il faut le dire tout de suite */

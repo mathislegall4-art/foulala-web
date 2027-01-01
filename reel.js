@@ -1,5 +1,5 @@
 /* Version test : vrai GPS, vraie carte (IGN), tout reste sur le téléphone. Chargé après les autres fichiers, il remplace ce qui était simulé. */
-const VER='Appli 0.9',R0=6378137,RAD=Math.PI/180;
+const VER='Appli 0.9.1',R0=6378137,RAD=Math.PI/180;
 POSTS.length=0;for(const k in PO)delete PO[k];for(const k in FIND)delete FIND[k];
 /* ---- latitude, longitude vers mètres autour d'un point o ---- */
 const mX=lo=>R0*lo*RAD,mY=la=>R0*Math.log(Math.tan(Math.PI/4+la*RAD/2));
@@ -40,7 +40,9 @@ function climb(e,h=3){if(!e?.length)return 0;let u=0,b=e[0];for(const v of e){if
 let DB=null;const IM=new Map(),dbO=()=>new Promise(r=>{try{const q=indexedDB.open('dossard',1);q.onupgradeneeded=()=>q.result.createObjectStore('ph');q.onsuccess=()=>{DB=q.result;r()};q.onerror=q.onblocked=()=>r()}catch{r()}setTimeout(r,1500)});
 const dbIn=()=>new Promise(r=>{if(!DB)return r();const q=DB.transaction('ph').objectStore('ph').openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r();IM.set(c.key,c.value);const l=mine(c.key);if(l)l.img=c.value;c.continue()};q.onerror=()=>r()});
 const dbP=()=>{if(!DB)return;const s=DB.transaction('ph','readwrite').objectStore('ph'),k=new Set;for(const l of S.log)if(l.img){k.add(l.id);if(IM.get(l.id)!==l.img){IM.set(l.id,l.img);s.put(l.img,l.id)}}for(const i of[...IM.keys()])if(!k.has(i)){IM.delete(i);s.delete(i)}};
-save=()=>{try{dbP()}catch{}try{localStorage.setItem(KEY,JSON.stringify(S,DB?(k,v)=>k==='img'?undefined:v:undefined))}catch{toast('Mémoire du téléphone pleine : fais une sauvegarde dans Réglages')}};
+/* les tracés ne changent plus une fois finis : leur texte est gardé, sinon chaque sauvegarde ralentit avec les années */
+const NX=new WeakMap,njs=()=>{const g=Object.entries(S.gx).map(([k,v])=>{let t=NX.get(v);if(!t)NX.set(v,t=JSON.stringify(v));return JSON.stringify(k)+':'+t}).join(',');return JSON.stringify({...S,gx:0},(k,v)=>k==='img'&&DB?undefined:v).replace('"gx":0',()=>`"gx":{${g}}`)};
+save=()=>{try{dbP()}catch{}try{localStorage.setItem(KEY,njs())}catch{toast('Mémoire du téléphone pleine : fais une sauvegarde dans Réglages')}};
 
 /* ---- GPS ---- */
 const GP={w:null,f:null,e:0,o:null},fOk=()=>GP.f&&Date.now()-GP.f.t<2e4;

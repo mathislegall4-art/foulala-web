@@ -66,7 +66,11 @@ const glGo=()=>GL.go=GL.go||(async()=>{try{const t=document.createElement('canva
 const glNu=()=>dark()?1:0;
 /* petites images : eau, toilettes, point de vue, flèche */
 const glImg=(m,e)=>{const n=e.id,D=3,s=n==='fleche'?44:26,c=document.createElement('canvas');c.width=c.height=s*D;const g=c.getContext('2d');g.scale(D,D);if(n==='fleche'){g.translate(22,22);g.beginPath();g.moveTo(0,-21.500);g.lineTo(9,-11);g.quadraticCurveTo(0,-15,-9,-11);g.closePath();g.fillStyle='#241c4a';g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.lineJoin='round';g.stroke()}else{g.beginPath();g.arc(13,13,11.5,0,7);g.fillStyle='#fff';g.fill();g.beginPath();g.arc(13,13,10,0,7);g.fillStyle={eau:'#2590dc',wc:'#7a5bd0',vue:'#e0761f'}[n]||'#888';g.fill();g.fillStyle='#fff';if(n==='eau'){g.beginPath();g.moveTo(13,6.5);g.bezierCurveTo(18,12.5,18,14.5,17.6,15.6);g.arc(13,15,4.7,.1,Math.PI-.1);g.bezierCurveTo(8,14.5,8,12.5,13,6.5);g.fill()}else if(n==='wc'){g.font='800 8.500px Archivo,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('WC',13,13.6)}else{g.beginPath();g.moveTo(6.5,17.5);g.lineTo(11,9.5);g.lineTo(13.800,14);g.lineTo(15.500,11.500);g.lineTo(19.500,17.500);g.closePath();g.fill()}}if(!m.hasImage(n))m.addImage(n,g.getImageData(0,0,s*D,s*D),{pixelRatio:D})};
-const glMap=(el,o={})=>{const m=new maplibregl.Map({container:el,style:glSty(glNu(),GL.tj),center:[-4.2226,47.8672],zoom:14,attributionControl:false,maxPitch:68,minZoom:1.5,maxZoom:19,fadeDuration:120,pitchWithRotate:false,dragRotate:true,touchPitch:true,pixelRatio:Math.min(2,devicePixelRatio||1),localIdeographFontFamily:'sans-serif',validateStyle:false,...o});if(m.setMissingStyleImageResolver)m.setMissingStyleImageResolver(id=>glImg(m,{id}));else m.on('styleimagemissing',e=>glImg(m,e));m.on('error',e=>{GL.err=e?.error?.message});return m};
+const glMap=(el,o={})=>{const m=new maplibregl.Map({container:el,style:glSty(glNu(),GL.tj),center:[-4.2226,47.8672],zoom:14,attributionControl:false,maxPitch:68,minZoom:1.5,maxZoom:19,fadeDuration:120,pitchWithRotate:false,dragRotate:true,touchPitch:true,pixelRatio:Math.min(2,devicePixelRatio||1),localIdeographFontFamily:'sans-serif',validateStyle:false,...o});if(m.setMissingStyleImageResolver)m.setMissingStyleImageResolver(id=>glImg(m,{id}));else m.on('styleimagemissing',e=>glImg(m,e));m.on('error',e=>{GL.err=e?.error?.message});
+ /* une vue impossible (écran de taille nulle, calcul sans résultat) ferait planter le moteur et figerait la carte : on garde la vue d'avant */
+ const bon=o=>{const c=o?.center;return[c?.lng??c?.[0],c?.lat??c?.[1],o?.zoom,o?.bearing,o?.pitch].every(v=>v===undefined||v===null||Number.isFinite(v))};for(const k of['jumpTo','easeTo']){const f=m[k].bind(m);m[k]=(o,...r)=>{if(bon(o))return f(o,...r);console.warn('vue refusée',k,JSON.stringify(o));return m}}
+ {const f=m.resize.bind(m);m.resize=(...r)=>{const b=m.getContainer();if(b.clientWidth>1&&b.clientHeight>1)return f(...r);/* page quittée : sans ça, le moteur plantait parfois juste après */return m}}
+ return m};
 
 /* ---- du plan de l'appli (mètres autour d'un point) au zoom de la carte ---- */
 const CT=2*Math.PI*R0,s2z=(s,o)=>Math.log2(s*CT*Math.cos(o[0]*RAD)/512),z2s=(z,o)=>512*2**z/CT/Math.cos(o[0]*RAD),xyll=(o,x,y)=>{const[a,b]=toLL(o,x,y);return[b,a]};
@@ -108,7 +112,7 @@ A.osm=()=>sheet(`<h2>La carte</h2><p>${GL.tj?'Les plans viennent d\'OpenStreetMa
 let GM=null;const glOn=()=>GL.ok&&!GL.ko;
 const mapIn0=mapIn;mapIn=function(){const s=document.querySelector('[data-map]');if(!s)return;if(!glOn()){if(!GL.ko)glGo().then(ok=>{if(ok&&['demarrer','live','carte'].includes(U.v))P[U.v]()});return mapIn0()}
  if(LM?.el?.isConnected)LM.el.remove();LM=null;try{if(!GM){const h=document.createElement('div');h.className='mapx';s.prepend(h);GM=new Monde(h);GM.onfree=()=>$('loc')?.classList.add('on')}else{s.prepend(GM.el);GM.w=0;GM.theme()}GM.size();return GM}catch(e){console.warn('carte simple',e);GL.ko=1;GM=null;return mapIn0()}};
-const glBtn=()=>{const l=$('loc');if(l&&!$('v3d')){const b=document.createElement('button');b.type='button';b.id='v3d';b.className='ic fl loc v3';b.dataset.a='v3d';b.style.bottom=(parseInt(l.style.bottom)||260)+($('lkb')?108:54)+'px';l.after(b)}const b=$('v3d');if(b){b.textContent=S.m3===0?'3D':'2D';b.setAttribute('aria-label',S.m3===0?'Vue en relief':'Vue à plat, nord en haut')}};
+const glBtn=()=>{const l=$('loc');if(l&&!$('v3d')){const b=document.createElement('button');b.type='button';b.id='v3d';b.className='ic fl loc v3';b.dataset.a='v3d';b.style.bottom=(parseInt(l.style.bottom)||260)+($('lkb')?108:54)+'px';l.after(b)}const b=$('v3d');if(b){b.textContent=S.m3===0?'3D':'2D';b.setAttribute('aria-label',S.m3===0?'3D, vue en relief':'2D, vue à plat, nord en haut')}};
 A.v3d=()=>{S.m3=S.m3===0?1:0;save();snd('tick');if(GM){GM.follow=1;$('loc')?.classList.remove('on');GM.relief(S.m3!==0);if(U.v==='demarrer')P.demarrer();else GM.cam=null}glBtn()};
 
 /* écran Démarrer */
@@ -119,12 +123,13 @@ const sP0=sPos;sPos=()=>{if(!GM||!glOn())return sP0();const rt=U.rt?.sp===U.sp&&
 /* pendant la sortie : la carte avance et tourne avec toi, le coureur court */
 const PL=P.live;P.live=()=>{const G=U.g;if(!glOn()||!G)return PL();const g=mapIn();if(!g||g!==GM)return PL();g.vide();GP.o=G.o;gpsOn();wlOn();g.pad();g.relief(S.m3!==0);g.couleur(SP[G.sp].c);g.follow=1;g.cam=null;g.nq=-1;glBtn();const rt=U.rt&&MAP?.tr[U.rt.r];if(rt&&rt.free?.o)g.data('suivre',gj(pts(rt.p,rt.free.o)));const p=G.k||GP.f||{x:0,y:0};DP.x=p.x;DP.y=p.y;glLive(1)};
 const glFin=G=>G.k?[G.k.x,G.k.y]:G.q.length>1?G.q.slice(-2):null;
-function glLive(now){const G=U.g,g=GM;if(!G||!g?.pret&&!now)return;const t=performance.now();if(!now&&t-(g.t0||0)<(g.lent||33))return;const dt=Math.min(.2,(t-(g.t0||t))/1e3);if(g.t0&&t-g.t0>400&&!document.hidden)g.lent=Math.min(180,(g.lent||33)*1.3);g.t0=t;
- const p=glFin(G)||(GP.f?toXY(G.o,GP.f.la,GP.f.lo):null);if(!p)return;const dx=p[0]-DP.x,dy=p[1]-DP.y,far=Math.hypot(dx,dy);if(far>200||now){DP.x=p[0];DP.y=p[1]}else{const k=1-Math.exp(-dt*3.2);DP.x+=dx*k;DP.y+=dy*k}
+function glLive(now){const G=U.g,g=GM;if(!G||!g?.pret&&!now)return;const t=performance.now();if(!now&&t-(g.t0||0)<(g.lent||28))return;const dt=Math.min(.2,(t-(g.t0||t))/1e3);if(g.t0&&t-g.t0>400&&!document.hidden)g.lent=Math.min(180,(g.lent||28)*1.3);g.t0=t;
+ const p=glFin(G)||(GP.f&&G.o?toXY(G.o,GP.f.la,GP.f.lo):null);if(!p)return;const dx=p[0]-DP.x,dy=p[1]-DP.y,far=Math.hypot(dx,dy);if(far>200||now){DP.x=p[0];DP.y=p[1]}else{const k=1-Math.exp(-dt*3.2);DP.x+=dx*k;DP.y+=dy*k}
  const q=G.q,n=q.length;if(n>=6){const a=Math.atan2(DP.y-q[n-5],DP.x-q[n-6]);if(G.hd===undefined)G.hd=a;let d=a-G.hd;d=Math.atan2(Math.sin(d),Math.cos(d));G.hd+=d*(1-Math.exp(-dt*2.2))}
  const ll=xyll(G.o,DP.x,DP.y),h=G.hd!==undefined&&G.km>.02?(G.hd/RAD+90+360)%360:null;
  if(n!==g.nq){g.nq=n;if(!g.lg||n-g.lg>40||now||n<g.lg){g.lg=n;g.data('trace',gj(pts(slim(q,1),G.o)))}g.t1=0}
- if(t-(g.t1||0)>180){g.t1=t;const a=Math.max(0,(g.lg||0)-2);g.data('bout',gj([...pts(q.slice(a),G.o),ll]));g.data('ici',pt(ll,h===null?{}:{h}))}
+ if(t-(g.t1||0)>(calme()>15e3?480:180)){g.t1=t;const a=Math.max(0,(g.lg||0)-2);g.data('bout',gj([...pts(q.slice(a),G.o),ll]));g.data('ici',pt(ll,h===null?{}:{h}))}
+ /* sans fondu des noms, la carte ne se redessine pas entre deux images */g.m._fadeDuration=calme()>4e3?0:120;
  const run=G.st==='run'&&!G.ap&&!U.cd,v=G.pv?1000/G.pv:2.5;if(run)g.ph=(g.ph||0)+dt*(G.sp==='bike'?1.3:G.sp==='walk'?.95:1.36)*cl(v/({run:2.9,bike:6,walk:1.4}[G.sp]),.7,1.35);else g.ph=Math.round((g.ph||0)*2)/2;
  const br=g.m.getBearing(),dir=h===null?1:Math.sin((h-br)*RAD)<-.25?-1:g.dir||1;g.dir=h===null?1:Math.sin((h-br)*RAD)>.25?1:dir;g.cour(ll,{sp:G.sp,ph:g.ph,run,dir:g.dir});
  if(g.follow&&!g.lib){const d3=S.m3!==0,z=G.gz||(G.sp==='bike'?15.6:16.6)+(d3?.35:0),B=d3&&h!==null?h:0,C=g.cam||(g.cam={b:B,z,p:d3?56:0}),e=1-Math.exp(-dt*1.6);let db=((B-C.b+540)%360)-180;C.b+=db*(now?1:e);C.z=z;C.p+=((d3?56:0)-C.p)*(now?1:e*1.6);g.m.jumpTo({center:ll,bearing:C.b,pitch:C.p,zoom:C.z})}}
@@ -139,8 +144,19 @@ const zi0=A.zi,zo0=A.zo_,lo0=A.loc;
 A.zi=()=>GM&&glOn()?GM.m.zoomIn():zi0();A.zo_=()=>GM&&glOn()?GM.m.zoomOut():zo0();
 A.loc=()=>{if(!GM||!glOn())return lo0();GM.follow=1;$('loc')?.classList.remove('on');snd('tick');if(U.v==='demarrer')sPos();else if(U.g){U.g.gz=0;GM.cam=null}};
 
-const gui1=gpsUi;gpsUi=()=>{gui1();if(GM&&U.v==='demarrer'&&GP.f){glIci();const o=GP.f;if(GM.follow&&GM.vu!==U.sp&&!(U.rt?.sp===U.sp))sPos();else if(GM.follow&&!(U.rt?.sp===U.sp)&&!GM.lib&&GM.m.isMoving&&!GM.m.isMoving())GM.m.easeTo({center:[o.lo,o.la],duration:500})}};
-setInterval(()=>{if(GM&&U.v==='demarrer'&&GM.ll&&GM.el.isConnected&&!document.hidden){GM.wv=((GM.wv||0)+1)%60;GM.cour(GM.ll,{sp:U.sp,ph:0,run:0,wave:GM.wv<16})}},90);
+/* le plan autour de toi, et le long du tracé choisi, est gardé d'avance : il reste là sans réseau. 3 Mo par jour au plus. */
+const lo2t=(la,lo,z)=>{const n=2**z;return[Math.floor((lo+180)/360*n),Math.floor((1-Math.asinh(Math.tan(la*RAD))/Math.PI)/2*n)]};
+const avance=async()=>{const f=GP.f;if(GL.av||!GL.tj||!f||f.ac>80||!navigator.onLine||navigator.connection?.saveData||document.hidden)return;const ici=lo2t(f.la,f.lo,14),K=ici+'|'+U.sp+(U.rt?.sp===U.sp?U.rt.r:'');if(GL.avk===K)return;GL.av=1;
+ try{await new Promise(r=>setTimeout(r,2500));const L=new Set,rt=U.rt?.sp===U.sp&&MAP?.tr[U.rt.r];if(rt?.free?.o)for(const[lo,la]of pts(rt.p,rt.free.o))L.add('14/'+lo2t(la,lo,14).join('/'));
+  for(const[z,r]of[[14,1],[13,1],[12,1],[14,U.sp==='bike'?3:2]]){const[x,y]=lo2t(f.la,f.lo,z);for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)L.add([z,(x+i+2**z)%2**z,y+j].join('/'))}
+  let q={};try{q=JSON.parse(localStorage.getItem('foulala-av')||'{}')}catch{}if(q.j!==day0(Date.now()))q={j:day0(Date.now()),o:0};
+  for(const k of L){if(q.o>3e6||!navigator.onLine||document.hidden||!['demarrer','live'].includes(U.v))break;const c=await tGet('t',k);if(c&&Date.now()-c.t<30*JOUR)continue;const[z,x,y]=k.split('/'),d=await tLoad('fou://'+GL.tj.replace('{z}',z).replace('{x}',x).replace('{y}',y));q.o+=d.byteLength}
+  try{localStorage.setItem('foulala-av',JSON.stringify(q))}catch{}GL.avk=K}catch{}finally{GL.av=0}};
+/* sans réseau, on rassure : la sortie n'en a pas besoin */
+const resUi=()=>{const s=U.v==='demarrer'&&U.sp!=='gym'&&!navigator.onLine&&document.querySelector('.mtop');let e=$('hrl');if(!s)return void e?.remove();if(!e){e=document.createElement('p');e.id='hrl';e.className='hrl';e.setAttribute('role','status');e.textContent='Pas de réseau. Ta sortie s\'enregistre quand même.';s.after(e)}};
+addEventListener('online',resUi);addEventListener('offline',resUi);
+const gui1=gpsUi;gpsUi=()=>{gui1();resUi();if(GM&&U.v==='demarrer'&&GP.f){avance();glIci();const o=GP.f;if(GM.follow&&GM.vu!==U.sp&&!(U.rt?.sp===U.sp))sPos();else if(GM.follow&&!(U.rt?.sp===U.sp)&&!GM.lib&&GM.m.isMoving&&!GM.m.isMoving())GM.m.easeTo({center:[o.lo,o.la],duration:500})}};
+setInterval(()=>{if(GM&&U.v==='demarrer'&&GM.ll&&GM.el.isConnected&&!document.hidden){GM.wv=((GM.wv||0)+1)%60;if(GM.wv<17||GM.wv%3===0||GM.ll!==GM.lc)GM.lc=GM.ll,GM.cour(GM.ll,{sp:U.sp,ph:0,run:0,wave:GM.wv<16})}},90);
 
 
 /* ---- images fixes : vignettes, résumé d'une sortie, image à partager ---- */
@@ -152,7 +168,7 @@ async function snRun(){if(SB)return;SB=1;while(SQ.length){const j=SQ.shift();try
    const w=Math.round(j.w),h=Math.round(j.h),q=Math.max(1,w/1080*1.6,1);GL.sd.style.width=w/q+'px';GL.sd.style.height=h/q+'px';m.resize();m.setPixelRatio?.(w>700?q:2);for(const l of['nrue','nrue2','ncoin','poi','neau'])if(m.getLayer(l))m.setLayoutProperty(l,'visibility',j.mini?'none':'visible');const[lo,la]=xyll(j.o,j.cx,j.cy);m.jumpTo({center:[lo,la],zoom:s2z(j.s/q,j.o),bearing:0,pitch:0});
    const ok=await wtime(new Promise(r=>{m.once('idle',()=>r(m.areTilesLoaded()))}),14e3).catch(()=>0);const c=document.createElement('canvas'),D=w>700?1:2;c.width=w*D;c.height=h*D;c.getContext('2d').drawImage(m.getCanvas(),0,0,c.width,c.height);if(ok&&w<=700)c.toBlob(b=>b&&tPut('v',j.k,{b,t:Date.now()}),'image/webp',.86);SNP.set(j.k,c);if(SNP.size>70)SNP.delete(SNP.keys().next().value);j.r(c)}catch(e){console.warn('image de carte',e?.message);j.r(null)}}SB=0}
 const snPut=async(k,b)=>{const i=await createImageBitmap(b);SNP.set(k,i);return i};
-const snap=(o,cx,cy,s,w,h,mini)=>{const k=snK(o,cx,cy,s,w,h,mini),j=SQ.find(j=>j.k===k);if(j)return j.p;const n={k,o,cx,cy,s,w,h,mini};n.p=new Promise(r=>n.r=r).then(c=>{if(c)refresh();return c});w>700?SQ.unshift(n):SQ.push(n);snRun();return n.p};
+const snap=(o,cx,cy,s,w,h,mini)=>{if(!(w>1&&h>1&&s>0&&Number.isFinite(cx+cy+s)))return Promise.resolve(null);const k=snK(o,cx,cy,s,w,h,mini),j=SQ.find(j=>j.k===k);if(j)return j.p;const n={k,o,cx,cy,s,w,h,mini};n.p=new Promise(r=>n.r=r).then(c=>{if(c)refresh();return c});w>700?SQ.unshift(n):SQ.push(n);snRun();return n.p};
 const base9=base;base=function(g,cx,cy,s,w,h,o={}){const O=o.free?.o;if(!O||o.lm||GL.ko)return base9(g,cx,cy,s,w,h,o);const c=SNP.get(snK(O,cx,cy,s,w,h,o.mini));if(c){g.drawImage(c,0,0,w,h);if(!o.mini){const f=w>700?22:10.5;g.save();g.font=`600 ${f}px Archivo,sans-serif`;g.textAlign='right';g.lineWidth=f*.3;g.strokeStyle='rgba(255,255,255,.8)';g.lineJoin='round';const t=GL.tj?'© OpenStreetMap':'© IGN',x=w-f*.7,y=h-f*.7;g.strokeText(t,x,y);g.fillStyle='#4b4468';g.fillText(t,x,y);g.restore()}return[]}
  g.fillStyle=GC[glNu()].land;g.fillRect(0,0,w,h);return[snap(O,cx,cy,s,w,h,o.mini)]};
 /* la première carte est prête avant qu'on la demande */

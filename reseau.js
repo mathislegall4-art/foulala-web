@@ -71,7 +71,8 @@ const revoir=()=>{if(!$('sheet').hidden||document.hidden||!['accueil','potes','p
 /* RP : ce que le téléphone avait gardé est relu, on peut échanger */
 let RP=0;{const l0=loadMap;loadMap=async()=>{const m=await l0();if(S.moi)try{const r=await rGet('r');if(r)Object.assign(R,r);else R.h=null}catch{}S.fr=S.fr.filter(k=>UU.test(k));if(S.moi)rebat();RP=1;setTimeout(syn,600);adieu();return m}}
 {const s0=save;let T=0;save=()=>{s0();if(S.moi&&!NOP){clearTimeout(T);T=setTimeout(()=>{if(!U.g)syn(0,1)},2500)}}}
-setInterval(()=>{if(!document.hidden&&!U.g&&S.moi)syn()},6e4);
+/* toutes les minutes si on s'en sert, toutes les 4 minutes si l'appli est juste posée là */
+setInterval(()=>{if(!document.hidden&&!U.g&&S.moi&&(Date.now()-(U.tch||0)<12e4||Date.now()-R.ok>24e4))syn()},6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!U.g)setTimeout(syn,300)});addEventListener('online',()=>{syn();adieu()});
 /* photos des potes : seulement celles qu'on regarde, puis gardées ici */
 let PHB=0;async function photos(){if(PHB||!S.moi)return;PHB=1;let n=0;try{const W=[];const v=U.v,L=v==='accueil'?acts().slice(0,24):v==='pote'?PA().filter(l=>l.w===U.a).slice(0,12):v==='act'?[actOf(U.a)].filter(Boolean):[];for(const l of L)if(l.w!=='me'&&l.pho&&!l.img)W.push(['s_'+l.id,l.w,l.sid]);if(['accueil','potes','pote','notifs','act'].includes(v))for(const k of[...S.fr,...S.req.in])if(who(k).ph&&!who(k).img)W.push([`a_${k}_${who(k).pv}`,k,null]);

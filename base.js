@@ -1,15 +1,17 @@
 /* Base : état, calculs, petits composants */
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-const fr=(n,d=1)=>Number(n).toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:d});
-const fx=(n,d=1)=>Number(n).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+/* les formats de nombres et de dates sont gardés : les refaire à chaque chiffre ralentit les vieux téléphones */
+const NF={},nf=(a,b)=>NF[a+'.'+b]||(NF[a+'.'+b]=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:a,maximumFractionDigits:b})),DF={},df=o=>{const k=JSON.stringify(o)+new Date().getTimezoneOffset();return DF[k]||(DF[k]=new Intl.DateTimeFormat('fr-FR',o))};
+const fr=(n,d=1)=>nf(0,d).format(Number(n));
+const fx=(n,d=1)=>nf(d,d).format(Number(n));
 const day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return +d};
 const addD=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return +d};
 const mon0=t=>addD(day0(t),-((new Date(t).getDay()+6)%7));
 const mth0=t=>{const d=new Date(t);return +new Date(d.getFullYear(),d.getMonth(),1)};
 const clock=s=>{s=Math.max(0,Math.round(s));const H=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return H?`${H}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 const dur=s=>{const m=Math.round(s/60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
-const ago=t=>{const m=Math.round((Date.now()-t)/6e4),h=new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});if(m<1)return'à l\'instant';if(m<60)return`il y a ${m} min`;const d=Math.round((day0(Date.now())-day0(t))/864e5);return d===0?`aujourd'hui à ${h}`:d===1?`hier à ${h}`:d<7?`${new Date(t).toLocaleDateString('fr-FR',{weekday:'long'})} à ${h}`:new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4),h=df({hour:'2-digit',minute:'2-digit'}).format(t);if(m<1)return'à l\'instant';if(m<60)return`il y a ${m} min`;const d=Math.round((day0(Date.now())-day0(t))/864e5);return d===0?`aujourd'hui à ${h}`:d===1?`hier à ${h}`:d<7?`${df({weekday:'long'}).format(t)} à ${h}`:new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})};
 const pl=(n,s,p)=>`${fr(n)} ${n>=2?(p||s+'s'):s}`;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);return(h^h>>>13)>>>0};
@@ -109,7 +111,7 @@ const bars3=(b,d)=>`<div class="b3">${BN.map((n,i)=>`<div><span>${n}</span><b>${
 
 /* ---- feuille, message ---- */
 let shF=null,toT;
-function sheet(h){shF=shF||document.activeElement;$('sheet').innerHTML=`<div class="sh" role="dialog" aria-modal="true" tabindex="-1"><button type="button" class="ic x" data-a="close" aria-label="Fermer">${I('x',22)}</button>${h}</div>`;$('sheet').hidden=false;/* un défilement en cours décalerait la feuille */scrollTo(scrollX,scrollY);document.body.style.overflow='hidden';$('sheet').firstChild.focus({preventScroll:true});paint()}
+function sheet(h){shF=shF||document.activeElement;$('sheet').innerHTML=`<div class="sh" role="dialog" aria-modal="true" tabindex="-1"><button type="button" class="ic x" data-a="close" aria-label="Fermer">${I('x',22)}</button>${h}</div>`;$('sheet').hidden=false;/* un défilement en cours décalerait la feuille */scrollTo(scrollX,scrollY);document.body.style.overflow='hidden';{const d=$('sheet').firstChild,t=d.querySelector('h2');if(t){t.id=t.id||'sh-t';d.setAttribute('aria-labelledby',t.id)}else d.setAttribute('aria-label','Choix');d.focus({preventScroll:true})}paint()}
 function closeSheet(){if($('sheet').hidden)return;$('sheet').hidden=true;$('sheet').innerHTML='';document.body.style.overflow='';try{shF?.isConnected&&shF.focus({preventScroll:true})}catch{}shF=null}
 /* un message ne suit pas sur la page d'après */
 let TT0=0;const tOff=()=>{if(Date.now()-TT0>350)$('toast').classList.remove('on')};

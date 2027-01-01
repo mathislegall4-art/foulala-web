@@ -38,7 +38,7 @@ const lgd=l=>{const k=kp(l),f=v=>l.sp==='bike'?fx(3600/v)+' km/h':clock(v)+' /km
 /* ---- la carte vivante, une seule pour toute l'appli ---- */
 let LM=null;
 function mapIn(){const s=document.querySelector('[data-map]');if(!s){return}if(!LM){const h=document.createElement('div');h.className='mapx';LM=new Carte(h);LM.onfree=()=>$('loc')?.classList.add('on')}s.prepend(LM.el);LM.free=0;LM.w=0;LM.dirty=1}
-const PAN=()=>{const p=document.querySelector('.panel'),h=p?p.offsetHeight:0;$('loc')?.style.setProperty('bottom',h+12+'px');$('lkb')?.style.setProperty('bottom',h+66+'px');$('gps')?.style.setProperty('bottom',h+14+'px');return h};
+const PAN=()=>{const p=document.querySelector('.panel'),h=p?p.offsetHeight:0;$('loc')?.style.setProperty('bottom',h+12+'px');$('lkb')?.style.setProperty('bottom',h+66+'px');$('gps')?.style.setProperty('bottom',h+14+'px');$('v3d')?.style.setProperty('bottom',h+($('lkb')?120:66)+'px');return h};
 const center=(x,y,s)=>{if(!LM)return;if(s)LM.v.s=s;LM.v.x=x;LM.v.y=y+PAN()/2/LM.v.s-12/LM.v.s;LM.dirty=1};
 A.loc=()=>{if(!LM)return;LM.follow=1;$('loc')?.classList.remove('on');if(U.v==='demarrer')sPos();else LM.dirty=1};
 A.zi=()=>{LM?.zoom(1.7)};A.zo_=()=>{LM?.zoom(1/1.7)};
