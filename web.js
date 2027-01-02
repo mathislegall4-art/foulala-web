@@ -1,6 +1,6 @@
 /* Version internet (Safari, Chrome) : mêmes écrans que l'appli, mais le téléphone coupe le GPS d'une page dès que l'écran s'éteint. On le dit, et on garde l'écran allumé. */
 INST=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
-{const p0=pasL;pasL=()=>[[INST(),'Mets Foulala sur ton écran d\'accueil','how'],...p0()]}
+{const p0=pasL;pasL=()=>{const L=p0();L.splice(1,0,[INST(),'Mets Foulala sur ton écran d\'accueil','how']);return L}}
 /* sans l'icône, Safari efface tout après une semaine sans visite : on insiste avant d'ouvrir un compte */
 {const v0=V.potes;V.potes=()=>{const h=v0();return S.moi||INST()?h:h.replace('</header>',`</header><section class="sec"><div class="note al"><b>D'abord, l'écran d'accueil</b><p>Dans Safari, l'iPhone efface un site qu'on n'ouvre pas pendant une semaine, ton compte avec. Avec l'icône Foulala, tu gardes tout. Fais-le avant : l'icône et Safari ne partagent rien.</p><button type="button" class="b s" data-a="how">Montre-moi</button></div></section>`)}}
 {const v0=V.reglages;V.reglages=()=>v0().replace(sw('wk','Écran toujours allumé','Pour un guidon. Consomme plus de batterie'),'').replace('Le GPS, la carte, les programmes, le coach et les potes marchent.','C\'est la version internet : tout marche, mais l\'écran doit rester allumé pendant une sortie. Dans ta poche, il devient noir et ne réagit plus.').replace('Si tu supprimes l\'appli, elles partent avec','Si tu supprimes l\'icône, elles partent avec')}

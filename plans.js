@@ -56,7 +56,7 @@ const PG=[
 const getP=id=>id==='perso'?S.cp:PG.find(p=>p.id===id);
 const phase=(p,w)=>{const k=(w+1)/p.w;return p.mz&&w%4===3?['Semaine légère','#58a6e8']:p.w>4&&!p.mz&&w===p.w-1?['Affûtage','#b14fc4']:w%4===3&&w<p.w-1?['Semaine légère','#58a6e8']:k<=.4?['Base','#1fa35f']:k<=.75?['Développement','#f0a30a']:['Pic','#e8432d']};
 /* une semaine de plan */
-const wkS=(p,w)=>{if(p.mz)return wkM(p,w);if(p.D)return wkC(p,w);const k=p.w>1?w/(p.w-1):0,L=p.km?.[w]||0,T=p.wk||(p.u&&w%2===1?p.u:p.t);return T.map((t,i)=>{if(Array.isArray(t)){const g=GS[p.g||'mu'](w);return{n:t[0],x:t[1],sp:'gym',g,m:Math.round(t[1].length*(g[0]*2.6+2)),d:`${t[1].length} exercices, ${g[0]} × ${g[1]}`}}
+let wkS=(p,w)=>{if(p.mz)return wkM(p,w);if(p.D)return wkC(p,w);const k=p.w>1?w/(p.w-1):0,L=p.km?.[w]||0,T=p.wk||(p.u&&w%2===1?p.u:p.t);return T.map((t,i)=>{if(Array.isArray(t)){const g=GS[p.g||'mu'](w);return{n:t[0],x:t[1],sp:'gym',g,m:Math.round(t[1].length*(g[0]*2.6+2)),d:`${t[1].length} exercices, ${g[0]} × ${g[1]}`}}
    const[n,bl,tip]=TS[t](k,L,i),lt=w%4===3&&w<p.w-1&&!/^(lg|bl|wl|mr)$/.test(t),B=lt?bl.filter((b,j)=>j<Math.ceil(bl.length*.62)||j===bl.length-1):bl,s=sT(B),km=sK(p.sp,B);return{n,t,bl:B,tip,sp:p.sp,m:Math.round(s/60),km:Math.round(km*2)/2,d:`${fr(Math.round(km*2)/2)} km, ${dur(s)}`}})};
 const lockW=w=>w>0&&!S.plus;
 function nextS(){const p=getP(S.pg?.id);if(!p)return null;for(let w=0;w<p.w;w++){const L=wkS(p,w);for(let i=0;i<L.length;i++)if(!S.pg.done.includes(w+'-'+i)&&!S.pg.sk?.includes(w+'-'+i))return{p,w,i,...L[i],lk:lockW(w)}}return null}

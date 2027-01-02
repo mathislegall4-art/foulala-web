@@ -1,6 +1,7 @@
 /* Base : état, calculs, petits composants */
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nz=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const maj1=s=>s.replace(/^./,c=>c.toUpperCase());
 /* les formats de nombres et de dates sont gardés : les refaire à chaque chiffre ralentit les vieux téléphones */
 const NF={},nf=(a,b)=>NF[a+'.'+b]||(NF[a+'.'+b]=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:a,maximumFractionDigits:b})),DF={},df=o=>{const k=JSON.stringify(o)+new Date().getTimezoneOffset();return DF[k]||(DF[k]=new Intl.DateTimeFormat('fr-FR',o))};
 const fr=(n,d=1)=>nf(0,d).format(Number(n));

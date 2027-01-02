@@ -4,7 +4,7 @@
    À faire relire par un entraîneur diplômé. */
 
 /* ---- les séances de muscu : s = salle, d = salle quand on débute, h = haltères, c = rien ---- */
-const MZG={1:['F'],2:['A','B'],3:['P','J','T'],4:['H','J','G','K']};
+const MZG={0:[],1:['F'],2:['A','B'],3:['P','J','T'],4:['H','J','G','K']};
 const MZN={F:'Tout le corps',A:'Tout le corps, jambes d\'abord',B:'Tout le corps, haut d\'abord',P:'Haut du corps, poussée',J:'Jambes',T:'Haut du corps, tirage',H:'Haut du corps',G:'Haut du corps, plus léger',K:'Fessiers et mollets'};
 const MZL={F:2,A:2,J:2,K:1.3,B:1}; /* fatigue laissée dans les jambes */
 const MZX={
@@ -16,7 +16,7 @@ const mzX=(p,k)=>{let L=MZX[p.li==='salle'?(p.nv?'s':'d'):p.li==='halt'?'h':'c']
 const mzG=(p,w)=>GS[!p.nv?'de':p.li==='rien'?'pc':'mu'](w);
 
 /* ---- ranger les séances dans les jours choisis ---- */
-const mzK=p=>{const r=p.r;return[...(p.mr?Array(r).fill('m'):{1:['l'],2:['q','l'],3:['q','e','l'],4:['q','e','e','l']}[r]),...MZG[p.g]]};
+const mzK=p=>{const r=p.r;return[...(p.mr?Array(r).fill('m'):{0:[],1:['l'],2:['q','l'],3:['q','e','l'],4:['q','e','e','l']}[r]),...MZG[p.g]]};
 const RN={q:1,l:1,e:1,m:1};
 function mzC(D){let c=0,sv=0;for(let d=0;d<14;d++){if(D[d%7]){if(++sv>3&&d>=7)c+=1.2}else sv=0}
  for(let d=0;d<7;d++){const y=D[d];if(!y)continue;const x=D[(d+6)%7],z=D[(d+5)%7],lx=MZL[x]||0,ly=MZL[y]||0,lz=MZL[z]||0;
@@ -67,7 +67,7 @@ function mzS(p){const e=spk('run','ef'),k=[p.r,p.v0,p.vm,p.l0,p.w,e].join();if(M
   if(p.r>2)run.e=ef('Footing tranquille',Math.min(lg*.85,re*{3:.38,4:.27}[p.r]),'Tu dois pouvoir parler. Il fait passer la fatigue de la muscu.');
   H.push(Math.max(...Object.values(run).map(x=>sK('run',x[1]))));W.push(run)}
  MZS={k,W};return W}
-function wkM(p,w){const o=mzOr(p,w),run=p.mr?{}:mzS(p)[w];
+function wkM(p,w){const o=mzOr(p,w),run=p.mr||!p.r?{}:mzS(p)[w];
  const lv=Math.min(7,Math.floor(w*8/p.w)),last=o.lastIndexOf('m');
  return o.map((k,i)=>{if(!RN[k]){const x=mzX(p,k),g=mzG(p,w);return{n:p.li==='rien'&&k==='T'?'Dos et gainage':MZN[k],x,sp:'gym',g,k,m:Math.round(x.length*(g[0]*2.6+2)),d:`${pl(x.length,'exercice')}, ${g[0]} × ${g[1]}`}}
   const[n,bl,tip]=k==='m'?TS.mr(lv/7,0,i===last&&w===p.w-1?2:0):run[k],T=sT(bl),km=Math.round(sK('run',bl)*2)/2;return{n,t:'m'+i,bl,tip,sp:'run',k,m:Math.round(T/60),km,d:`${fr(km)} km, ${dur(T)}`,j:0}})}
@@ -76,11 +76,11 @@ function wkM(p,w){const o=mzOr(p,w),run=p.mr?{}:mzS(p)[w];
 const VM=[[0,'Je débute'],[6,'5 km'],[12,'12 km'],[20,'20 km +']];
 const mzIn=()=>{const v=volR(),L=S.log.filter(l=>l.sp==='run'),lg=Math.max(0,...L.filter(l=>l.t>Date.now()-30*864e5).map(l=>l.km)),c=S.co,ng=S.log.filter(l=>l.sp==='gym').length;return{r:v<3?2:v<16?2:3,g:2,v:v<3?(L.some(l=>l.km>=4)?6:0):v<9?6:v<16?12:20,kn:vKn()||v>=3?1:0,lg,li:c?.lieu?.includes('salle')?'salle':c?.lieu?.includes('halt')?'halt':c?'rien':S.eq.length&&!S.eq.some(e=>e==='mach'||e==='barre')?(S.eq.includes('halt')?'halt':'rien'):'salle',nv:ng>12||c&&c.niv&&c.niv!=='deb'?1:0,dy:null}};
 /* nombre de jours : un par séance, cinq au plus si on ne dit rien */
-const mzN=o=>cl(o.nj||Math.min(5,o.r+o.g),Math.max(2,o.r,o.g),Math.min(6,o.r+o.g));
-function mkM(o){const mr=o.v===0?1:0,vr=volR(),v=o.kn&&vr>=3&&(o.v===(vr<9?6:vr<16?12:20))?vr:o.v,r=o.r,g=o.g,p={id:'perso',mz:1,mix:1,sp:'run',g,r,s:r+g,nj:mzN(o),mr,li:o.li,nv:o.nv,w:mr?{1:12,2:10,3:8,4:8}[r]:8,l:'Sur mesure',n:'Course et muscu',go:mr?'5 km sans marcher, et des bases solides en muscu':'plus de souffle et plus de force, sans te cramer'};
- p.d=`${pl(r,'course')} et ${pl(g,'séance')} de muscu par semaine, rangées pour que l'une ne gâche pas l'autre.`;
- p.v0=+Math.min(Math.max(v,{1:3,2:6,3:8,4:10.5}[r]),{1:9,2:17,3:28,4:40}[r]).toFixed(1);p.vm=+Math.min(p.v0*1.5,{1:12,2:22,3:35,4:48}[r]).toFixed(1);
- p.l0=+Math.max(3,o.lg||0,o.lg?0:v*{1:1,2:.55,3:.45,4:.36}[r]).toFixed(1);
+const mzN=o=>cl(o.nj||Math.min(5,o.r+o.g),Math.max(Math.min(2,o.r+o.g),o.r,o.g),Math.min(6,o.r+o.g));
+function mkM(o){const mr=o.r&&o.v===0?1:0,vr=volR(),v=o.kn&&vr>=3&&(o.v===(vr<9?6:vr<16?12:20))?vr:o.v,r=o.r,g=o.g,p={id:'perso',mz:1,mix:1,sp:'run',g,r,s:r+g,nj:mzN(o),mr,li:o.li,nv:o.nv,w:mr?{1:12,2:10,3:8,4:8}[r]:8,l:'Sur mesure',n:!g?mr?'Mes premiers 5 km':'Courir chaque semaine':!r?'Muscu chaque semaine':'Course et muscu',go:!g?mr?'5 km sans marcher':'plus de souffle, et des sorties plus longues':!r?'plus de force, partout':mr?'5 km sans marcher, et des bases solides en muscu':'plus de souffle et plus de force, sans te cramer'};if(!r){p.sp='gym';p.mix=0}
+ p.d=!g?`${pl(r,'course')} par semaine. ${mr?'Tu alternes marche et course, puis tu cours sans t\'arrêter.':'Un peu plus chaque semaine, et une semaine légère toutes les 4.'}`:!r?`${pl(g,'séance')} par semaine. Les charges montent, avec une semaine légère toutes les 4.`:`${pl(r,'course')} et ${pl(g,'séance')} de muscu par semaine, rangées pour que l'une ne gâche pas l'autre.`;
+ if(!r){p.v0=p.vm=p.l0=0}else{p.v0=+Math.min(Math.max(v,{1:3,2:6,3:8,4:10.5}[r]),{1:9,2:17,3:28,4:40}[r]).toFixed(1);p.vm=+Math.min(p.v0*1.5,{1:12,2:22,3:35,4:48}[r]).toFixed(1);
+ p.l0=+Math.max(3,o.lg||0,o.lg?0:v*{1:1,2:.55,3:.45,4:.36}[r]).toFixed(1)}
  p.js=(o.dy||mzB(p)).slice();const z=mzP(p,p.js);p.dy=z.dy;p.h=[{w:0,o:z.o,dy:z.dy}];return p}
 const mzJ=p=>{const D=Array.from({length:7},()=>[]),h=p.h.at(-1),dy=h.dy||p.dy;h.o.forEach((k,i)=>D[dy[i]].push(k));return D};
 const mzBad=p=>{const D=mzJ(p);for(let d=0;d<7;d++){const y=D[d].find(k=>k==='q'||k==='l');if(y&&D[(d+6)%7].some(k=>MZL[k]>=1.3))return{x:(d+6)%7,y:d,q:y}}return null};
@@ -103,9 +103,10 @@ A.mzc=(r,g)=>{Object.assign(U.mz,{r:+r,g:+g,nj:null,dy:null,dp:null});snd('ok');
 A.mzbd=()=>{U.mz.dy=U.mz.dp=null;snd('ok');draw()};
 A.mzd=i=>{const o=U.mz,n=mzN(o);i=+i;let d=[...(o.dp||mkM(o).js)];d=d.includes(i)?d.filter(x=>x!==i):[...d,i];if(d.length>n)d.shift();if(d.length===n){o.dy=d.sort();o.dp=null}else o.dp=d;snd('tick');draw()};
 A.mzgo=q=>{if(medQ())return;const cur=getP(S.pg?.id);if(cur&&S.pg.done.length&&!q)return sheet(`<h2>Remplacer ton programme ?</h2><p>« ${esc(cur.n)} » est en cours, avec ${pl(S.pg.done.length,'séance faite','séances faites')}. Tes séances restent dans ton historique.</p><div class="two"><button type="button" class="b wh" data-a="close">Le garder</button><button type="button" class="b" data-a="mzgo:1">Remplacer</button></div>`);closeSheet();
- const p=mkM(U.mz),wd=(new Date(Date.now()).getDay()+6)%7,late=p.dy.filter(d=>d<wd),st=late.length<p.s;S.cp=p;S.pg={id:'perso',done:[],t0:st?mon0(Date.now()):addD(mon0(Date.now()),7),dy:[...p.dy],...(st&&late.length?{sk:late.map((_,i)=>'0-'+i)}:{})};
+ mzSet(mkM(U.mz));U.wk=0;U.mz=null;U.bk=U.bk.filter(b=>b.v!=='duo');U.v='prog';U.a='perso';draw(1);toast('Programme commencé')};
+function mzSet(p){const wd=(new Date(Date.now()).getDay()+6)%7,late=p.dy.filter(d=>d<wd),st=late.length*2<=p.s;/* plus de la moitié des jours déjà passés : on commence lundi */S.cp=p;S.pg={id:'perso',done:[],t0:st?mon0(Date.now()):addD(mon0(Date.now()),7),dy:[...p.dy],...(st&&late.length?{sk:late.map((_,i)=>'0-'+i)}:{})};
  if(p.li!=='salle')S.eq=p.li==='halt'?['corps','halt']:['corps'];else if(S.eq.length&&!S.eq.includes('mach'))S.eq=[];
- const ob=S.obj.find(o=>o.k==='ses');if(ob)ob.g=p.s;save();snd('win');U.wk=0;U.mz=null;U.bk=U.bk.filter(b=>b.v!=='duo');U.v='prog';U.a='perso';draw(1);toast('Programme commencé')};
+ const ob=S.obj.find(o=>o.k==='ses');if(ob)ob.g=p.s;save();snd('win')}
 
 /* jambes travaillées hier, course dure aujourd'hui : on le dit, et on propose de la courir tranquille */
 const legH=()=>{const n=Date.now(),l=S.log.filter(l=>l.sp==='gym'&&n-l.t<30*36e5).sort((a,b)=>b.t-a.t).find(l=>l.sets.filter(e=>LOW.includes(XI[e.id]?.m)).length>=6);return l};
@@ -154,14 +155,14 @@ function pgMaj(){const g=S.pg,p=g&&getP(g.id);if(!p||U.g||S.ss)return;const now=
   if(d>=p.s/2||p.dt||p.D&&p.dy){(g.sk=g.sk||[]).push(...u);ch=1;if(d<p.s/2)ra++;continue}
   const n=cw-w;g.t0=addD(g.t0,7*n);g.sk=(g.sk||[]).filter(k=>!k.startsWith(w+'-'));g.ms=w>0&&n>=3?['long',n]:g.done.length?['dec',n]:0;ch=1;ra=0;break}
  if(ra)g.ms=['date',ra];if(ch)save()}
-const pgN=()=>{const m=S.pg?.ms;if(!m)return'';const[k,n]=m;return`<section class="sec"><div class="note"><b>${k==='date'?'Ta course n\'a pas bougé':'Content de te revoir'}</b><p>${k==='date'?'Les séances ratées sont passées. Rien à rattraper, on continue avec celle d\'après.':k==='long'?`Ton programme t'a attendu ${pl(n,'semaine')}. Après une coupure pareille, refais d'abord la dernière semaine : ton souffle revient vite, tes tendons moins.`:`Ton programme s'est décalé de ${pl(n,'semaine')}. Rien à rattraper, tu reprends où tu en étais.`}</p>${k==='long'?'<div class="two"><button type="button" class="b" data-a="pgbk">Refaire une semaine</button><button type="button" class="b wh" data-a="pgmx">Non merci</button></div>':'<button type="button" class="b s wh" data-a="pgmx">D\'accord</button>'}</div></section>`};
+let pgN=()=>{const m=S.pg?.ms;if(!m)return'';const[k,n]=m;return`<section class="sec"><div class="note"><b>${k==='date'?'Ta course n\'a pas bougé':'Content de te revoir'}</b><p>${k==='date'?'Les séances ratées sont passées. Rien à rattraper, on continue avec celle d\'après.':k==='long'?`Ton programme t'a attendu ${pl(n,'semaine')}. Après une coupure pareille, refais d'abord la dernière semaine : ton souffle revient vite, tes tendons moins.`:`Ton programme s'est décalé de ${pl(n,'semaine')}. Rien à rattraper, tu reprends où tu en étais.`}</p>${k==='long'?'<div class="two"><button type="button" class="b" data-a="pgbk">Refaire une semaine</button><button type="button" class="b wh" data-a="pgmx">Non merci</button></div>':'<button type="button" class="b s wh" data-a="pgmx">D\'accord</button>'}</div></section>`};
 A.pgmx=()=>{if(S.pg)delete S.pg.ms;save();snd('tick');draw()};
 A.pgbk=()=>{const g=S.pg,n=nextS();if(!n)return;const w=Math.max(0,n.w-1),ok=k=>+k.split('-')[0]<w;g.done=g.done.filter(ok);g.sk=(g.sk||[]).filter(ok);g.t0=addD(mon0(Date.now()),-7*w);delete g.ms;save();snd('ok');draw();toast('On repart de la semaine '+(w+1))};
 /* séance du programme, sur l'accueil : une seule chose à faire à la fois */
 const pgL=()=>{const n=nextS();if(!n||n.lk||U.g)return'';const d=addD(S.pg.t0||mon0(Date.now()),n.w*7+days(n.p,n.w)[n.i]),k=Math.round((d-day0(Date.now()))/864e5),J=k<=0?'Aujourd\'hui':k===1?'Demain':k<7?JR[(new Date(d).getDay()+6)%7].replace(/^./,c=>c.toUpperCase()):'Le '+new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long'});return`<button type="button" class="lvb" data-a="sess:${n.p.id}:${n.w}:${n.i}">${I(n.sp,24)}<span class="gr"><b>${J} : ${lc(n.n)}</b><small>${n.d}</small></span>${I('next',18)}</button>`};
 {const v0=V.accueil;V.accueil=()=>{pgMaj();const c=coLine(),p=pgL(),b=hbC();let h=v0();if(p)h=h.replace(c,()=>pgN()+p);if(b){h=h.replace(/<button type="button" class="lvb" data-a="go:annee">.*?<\/button>/s,'');h=h.replace('<div class="feed">',()=>b+'<div class="feed">')}return h}}
 {const v0=V.prog;V.prog=()=>{pgMaj();const h=v0();return S.pg?.id===U.a&&S.pg.ms?h.replace('<section class="sec"><h2>Charge de chaque semaine</h2>',()=>pgN()+'<section class="sec"><h2>Charge de chaque semaine</h2>'):h}}
-{const v0=V.train;V.train=()=>{pgMaj();const p=getP(S.pg?.id);let h=v0();if(p&&!nextS()){const n=S.pg.done.length;h=h.replace(/<section class="sec"><h2>Un programme pour toi<\/h2>.*?<\/section>/s,()=>`<section class="sec"><h2>Programme terminé</h2><p>« ${esc(p.n)} » : ${pl(n,'séance faite','séances faites')}. Prends trois ou quatre jours tranquilles, puis repars d'un cran plus haut.</p><button type="button" class="b w" data-a="${p.mz?'go:duo':p.D?'go:chrono:'+p.D:'go:progs:'+p.sp}">Préparer la suite</button></section>`)}return S.pg?.ms?h.replace('<section class="sec"><h2>Ta prochaine séance</h2>',()=>pgN()+'<section class="sec"><h2>Ta prochaine séance</h2>'):h}}
+{const v0=V.train;V.train=()=>{pgMaj();const p=getP(S.pg?.id);let h=v0();if(p&&!nextS()){const n=S.pg.done.length;h=h.replace(/<section class="sec"><h2>Un programme pour toi<\/h2>.*?<\/section>/s,()=>`<section class="sec"><h2>Programme terminé</h2><p>« ${esc(p.n)} » : ${pl(n,'séance faite','séances faites')}. Prends trois ou quatre jours tranquilles, puis repars d'un cran plus haut.</p><button type="button" class="b w" data-a="${p.mz&&p.g&&p.r?'go:duo':p.D?'go:chrono:'+p.D:'go:progs:'+p.sp}">Préparer la suite</button></section>`)}return S.pg?.ms?h.replace('<section class="sec"><h2>Ta prochaine séance</h2>',()=>pgN()+'<section class="sec"><h2>Ta prochaine séance</h2>'):h}}
 
 /* ---- image de la semaine ---- */
 async function hebImg(i){const a=addD(mon0(Date.now()),-7*i),x=wkB(a),s=serie(),W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#241c4a';g.fillRect(0,0,W,H);

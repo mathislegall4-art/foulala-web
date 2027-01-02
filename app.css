@@ -31,3 +31,7 @@
 .panel,.panel .lis{grid-template-columns:minmax(0,1fr)}
 .gt .tight .li small{white-space:normal}.gt .mzw small{font-size:8.400px;letter-spacing:-.02em}.gt .b3>div{grid-template-columns:38% 1fr 58px}.gt .coc{height:250px}.gt .cov{height:230px}.gt .cov.mid{height:200px}
 .gt .two{align-items:end}.gt .live3 dt,.gt .live3 .dt{font-size:9.500px}
+/* premières minutes, semi, jour de course */
+.cb.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cb.g3 button{padding:13px 10px}.cb.g3 b.num{font-size:22px}
+.spl.jp>div{grid-template-columns:1fr 1fr 1fr}.spl.jp b{text-align:center}.spl.jp .h span:nth-child(2){text-align:center}
+.dbl .li{min-height:64px}.wel .b:disabled{opacity:.55}
